@@ -1,13 +1,13 @@
 package fr.socrate.rpgmanager_api.rpgcharacter;
 
-import fr.socrate.rpgmanager_api.reference.Characteristic;
-import fr.socrate.rpgmanager_api.reference.Renown;
 import fr.socrate.rpgmanager_api.rpgcharacter.linktables.CharCharacteristic;
 
 import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
 import fr.socrate.rpgmanager_api.player.Player;
+import fr.socrate.rpgmanager_api.reference.entities.Characteristic;
+import fr.socrate.rpgmanager_api.reference.entities.Renown;
 import jakarta.persistence.*;
 
 @Entity

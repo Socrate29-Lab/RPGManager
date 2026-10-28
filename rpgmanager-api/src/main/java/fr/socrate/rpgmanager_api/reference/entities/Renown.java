@@ -1,24 +1,24 @@
-package fr.socrate.rpgmanager_api.reference;
+package fr.socrate.rpgmanager_api.reference.entities;
 
 import jakarta.persistence.*;
 
 @Entity 
-@Table(name = "Characteristic")
-public class Characteristic {
+@Table(name="Renown")
+public class Renown {
     
     @Id 
     @GeneratedValue (strategy = GenerationType.IDENTITY)
-    private Long characID;
+    private Long renownID;
 
-    @Column (nullable = false, unique = true)
+    @Column(nullable = false)
     private String name;
 
-    @Column (nullable = false)
+    @Column(nullable = false)
     private String description;
 
-    protected Characteristic() {}
+    protected Renown() { }
 
-    public Characteristic(String name, String description){
+    public Renown(String name, String description){
         this.name = name;
         this.description = description;
     }

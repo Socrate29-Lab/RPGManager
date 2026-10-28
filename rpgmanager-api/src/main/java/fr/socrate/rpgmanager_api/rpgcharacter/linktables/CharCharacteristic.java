@@ -1,6 +1,6 @@
 package fr.socrate.rpgmanager_api.rpgcharacter.linktables;
 
-import fr.socrate.rpgmanager_api.reference.Characteristic;
+import fr.socrate.rpgmanager_api.reference.entities.Characteristic;
 import fr.socrate.rpgmanager_api.rpgcharacter.RpgCharacter;
 import jakarta.persistence.*;
 
