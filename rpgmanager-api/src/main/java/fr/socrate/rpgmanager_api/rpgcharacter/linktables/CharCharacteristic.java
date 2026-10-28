@@ -26,7 +26,7 @@ public class CharCharacteristic {
 
     protected CharCharacteristic() { }
 
-    CharCharacteristic(RpgCharacter character, Characteristic characteristic, int score) {
+    public CharCharacteristic(RpgCharacter character, Characteristic characteristic, int score) {
         this.character = character;
         this.characteristic = characteristic;
         this.score = score;

@@ -26,7 +26,7 @@ public class CharSkill {
 
     protected CharSkill() { }
 
-    CharSkill(RpgCharacter character, Skill skill, int score){
+    public CharSkill(RpgCharacter character, Skill skill, int score){
         this.character = character;
         this.skill = skill;
         this.score = score;

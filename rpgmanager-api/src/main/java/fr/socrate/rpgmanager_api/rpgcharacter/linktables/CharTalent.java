@@ -26,7 +26,7 @@ public class CharTalent {
 
     protected CharTalent() { }
 
-    CharTalent(RpgCharacter character, Talent talent, int level){
+    public CharTalent(RpgCharacter character, Talent talent, int level){
         this.character = character;
         this.talent = talent;
         this.level = level;

@@ -24,7 +24,7 @@ public class CharTrait {
 
     protected CharTrait() { }
 
-    CharTrait(RpgCharacter character, Trait trait){
+    public CharTrait(RpgCharacter character, Trait trait){
         this.character = character;
         this.trait = trait;
     }
