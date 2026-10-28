@@ -6,8 +6,8 @@ import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
 import fr.socrate.rpgmanager_api.player.Player;
-import fr.socrate.rpgmanager_api.reference.entities.Characteristic;
-import fr.socrate.rpgmanager_api.reference.entities.Renown;
+import fr.socrate.rpgmanager_api.reference.entity.Characteristic;
+import fr.socrate.rpgmanager_api.reference.entity.Renown;
 import jakarta.persistence.*;
 
 @Entity

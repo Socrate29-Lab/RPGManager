@@ -1,14 +1,14 @@
-package fr.socrate.rpgmanager_api.reference.entities;
+package fr.socrate.rpgmanager_api.reference.entity;
 
 import jakarta.persistence.*;
 
-@Entity 
-@Table(name = "Characteristic")
-public class Characteristic {
+@Entity
+@Table(name = "Skill")
+public class Skill {
     
     @Id 
     @GeneratedValue (strategy = GenerationType.IDENTITY)
-    private Long characID;
+    private Long skillID;
 
     @Column (nullable = false, unique = true)
     private String name;
@@ -16,13 +16,14 @@ public class Characteristic {
     @Column (nullable = false)
     private String description;
 
-    protected Characteristic() {}
+    protected Skill() {}
 
-    public Characteristic(String name, String description){
+    public Skill(String name, String description){
         this.name = name;
         this.description = description;
     }
 
+    public Long getSkillID() { return this.skillID; }
     public String getName() { return this.name; }
     public String getDescription() { return this.description; }
 }

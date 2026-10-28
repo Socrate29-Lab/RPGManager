@@ -1,4 +1,4 @@
-package fr.socrate.rpgmanager_api.reference.entities;
+package fr.socrate.rpgmanager_api.reference.entity;
 
 import jakarta.persistence.*;
 
