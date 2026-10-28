@@ -1,7 +1,7 @@
-package fr.socrate.rpgmanager_api.repository;
+package fr.socrate.rpgmanager_api.player;
 
-import fr.socrate.rpgmanager_api.entity.Player;
 import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.Optional;
 import java.util.UUID;
 

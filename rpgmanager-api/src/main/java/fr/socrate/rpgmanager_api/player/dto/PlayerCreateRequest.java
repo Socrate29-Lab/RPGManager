@@ -1,4 +1,4 @@
-package fr.socrate.rpgmanager_api.dto;
+package fr.socrate.rpgmanager_api.player.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

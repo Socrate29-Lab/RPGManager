@@ -1,13 +1,13 @@
-package fr.socrate.rpgmanager_api.service;
+package fr.socrate.rpgmanager_api.player;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-import fr.socrate.rpgmanager_api.dto.PlayerCreateRequest;
-import fr.socrate.rpgmanager_api.dto.PlayerResponse;
-import fr.socrate.rpgmanager_api.entity.Player;
-import fr.socrate.rpgmanager_api.repository.PlayerRepository;
+
+import fr.socrate.rpgmanager_api.player.dto.PlayerCreateRequest;
+import fr.socrate.rpgmanager_api.player.dto.PlayerResponse;
+
 import java.util.List;
 import java.util.UUID;
 

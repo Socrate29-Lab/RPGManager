@@ -1,0 +1,37 @@
+package fr.socrate.rpgmanager_api.rpgcharacter.linktables;
+
+import fr.socrate.rpgmanager_api.reference.Characteristic;
+import fr.socrate.rpgmanager_api.rpgcharacter.RpgCharacter;
+import jakarta.persistence.*;
+
+@Entity 
+@Table(name = "charCharacteristics")
+public class CharCharacteristic {
+    
+    @EmbeddedId
+    @AttributeOverride (name = "refID", column =  @Column(name = "characID"))
+    private CharacterLinkId id = new CharacterLinkId();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId ("characterID")
+    @JoinColumn(name = "characterID")
+    private RpgCharacter character;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId ("characID")
+    @JoinColumn (name = "characID")
+    private Characteristic characteristic;
+
+    private int score;
+
+    protected CharCharacteristic() { }
+
+    CharCharacteristic(RpgCharacter character, Characteristic characteristic, int score) {
+        this.character = character;
+        this.characteristic = characteristic;
+        this.score = score;
+    }
+
+    public int GetScore() { return this.score; }
+
+}

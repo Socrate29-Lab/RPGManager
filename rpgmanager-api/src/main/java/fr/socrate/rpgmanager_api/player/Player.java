@@ -1,4 +1,4 @@
-package fr.socrate.rpgmanager_api.entity;
+package fr.socrate.rpgmanager_api.player;
 
 import java.util.UUID;
 

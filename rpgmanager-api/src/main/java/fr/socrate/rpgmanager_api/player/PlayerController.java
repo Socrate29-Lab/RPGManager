@@ -1,11 +1,10 @@
-package fr.socrate.rpgmanager_api.controller;
+package fr.socrate.rpgmanager_api.player;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import fr.socrate.rpgmanager_api.dto.PlayerCreateRequest;
-import fr.socrate.rpgmanager_api.dto.PlayerResponse;
-import fr.socrate.rpgmanager_api.service.PlayerService;
+import fr.socrate.rpgmanager_api.player.dto.PlayerCreateRequest;
+import fr.socrate.rpgmanager_api.player.dto.PlayerResponse;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import java.util.List;
