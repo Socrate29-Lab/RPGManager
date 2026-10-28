@@ -8,7 +8,7 @@ public class Characteristic {
     
     @Id 
     @GeneratedValue (strategy = GenerationType.IDENTITY)
-    private Long characterID;
+    private Long characID;
 
     @Column (nullable = false, unique = true)
     private String name;
@@ -23,6 +23,6 @@ public class Characteristic {
         this.description = description;
     }
 
-    public String GetName() { return this.name; }
-    public String GetDescription() { return this.description; }
+    public String getName() { return this.name; }
+    public String getDescription() { return this.description; }
 }

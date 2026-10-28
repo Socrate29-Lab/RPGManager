@@ -4,8 +4,8 @@ import fr.socrate.rpgmanager_api.reference.Characteristic;
 import fr.socrate.rpgmanager_api.rpgcharacter.RpgCharacter;
 import jakarta.persistence.*;
 
-@Entity 
-@Table(name = "charCharacteristics")
+@Entity
+@Table(name = "charCharacteristic")
 public class CharCharacteristic {
     
     @EmbeddedId
@@ -18,10 +18,11 @@ public class CharCharacteristic {
     private RpgCharacter character;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @MapsId ("characID")
+    @MapsId ("refID")
     @JoinColumn (name = "characID")
     private Characteristic characteristic;
 
+    @Column(nullable = false)
     private int score;
 
     protected CharCharacteristic() { }

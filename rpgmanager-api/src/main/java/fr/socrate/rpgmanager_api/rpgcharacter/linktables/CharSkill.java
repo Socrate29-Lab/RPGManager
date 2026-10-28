@@ -18,10 +18,11 @@ public class CharSkill {
     private RpgCharacter character;
 
     @ManyToOne (fetch = FetchType.LAZY)
-    @MapsId ("skillID")
+    @MapsId ("refID")
     @JoinColumn (name = "skillID")
     private Skill skill;
 
+    @Column(nullable = false)
     private int score;
 
     protected CharSkill() { }

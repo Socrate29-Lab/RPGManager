@@ -18,10 +18,11 @@ public class CharTalent {
     private RpgCharacter character;
 
     @ManyToOne (fetch = FetchType.LAZY)
-    @MapsId ("talentID")
+    @MapsId ("refID")
     @JoinColumn (name = "talentID")
     private Talent talent;
 
+    @Column(nullable = false)
     private int level;
 
     protected CharTalent() { }

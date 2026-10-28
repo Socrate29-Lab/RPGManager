@@ -18,7 +18,7 @@ public class CharTrait {
     private RpgCharacter character;
 
     @ManyToOne (fetch = FetchType.LAZY)
-    @MapsId ("traitID")
+    @MapsId ("refID")
     @JoinColumn (name = "traitID")
     private Trait trait;
 
@@ -28,4 +28,7 @@ public class CharTrait {
         this.character = character;
         this.trait = trait;
     }
+
+    public RpgCharacter getCharacter() { return character; }
+    public Trait getTrait() { return trait; }
 }
