@@ -20,4 +20,10 @@ public class CharacteristicController {
     public List<CharacteristicResponse> getAll() {
         return characteristicService.findAll();
     }
+    
+    @GetMapping("/{id}")
+    public CharacteristicResponse getById(@PathVariable Long id){
+        return characteristicService.findById(id);
+    }
+
 }

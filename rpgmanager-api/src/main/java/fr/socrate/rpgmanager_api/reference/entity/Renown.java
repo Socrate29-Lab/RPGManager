@@ -23,6 +23,7 @@ public class Renown {
         this.description = description;
     }
 
+    public Long getRenownID() { return this.renownID; }
     public String getName() { return this.name; }
     public String getDescription() { return this.description; }
 }

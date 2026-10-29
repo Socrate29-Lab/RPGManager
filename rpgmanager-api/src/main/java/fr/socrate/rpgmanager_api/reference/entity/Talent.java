@@ -23,6 +23,7 @@ public class Talent {
         this.description = description;
     }
     
-    public String GetName() { return this.name; }
-    public String GetDescription() { return this.description; }
+    public Long getTalentID() { return this.talentID; }
+    public String getName() { return this.name; }
+    public String getDescription() { return this.description; }
 }
