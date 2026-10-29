@@ -70,5 +70,17 @@ public class RpgCharacter {
         characteristics.add(new CharCharacteristic(this, characteristic, score));
     }
 
-    //Ajouter getters/setters utiles
+    //Getters
+    public UUID getCharacterID() { return this.characterID; }
+    public String getName() { return this.name; }
+    public String getHeight() { return this.height; }
+    public String getProfession() { return this.profession; }
+    public int getLifeMax() { return this.lifeMax; }
+    public int getCurrentLife() { return this.currentLife; }
+    public int getExhaustMax() {return this.exhaustMax; }
+    public int getCurrentExhaust() {return this.currentExhaust; }
+    public int getXp() { return this.xp; }
+    public int getLuck() { return this.luck; }
+
+    //Setters
 }
