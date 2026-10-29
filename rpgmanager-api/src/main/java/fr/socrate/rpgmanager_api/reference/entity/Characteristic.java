@@ -23,6 +23,7 @@ public class Characteristic {
         this.description = description;
     }
 
+    public Long getCharacID() { return this.characID; }
     public String getName() { return this.name; }
     public String getDescription() { return this.description; }
 }

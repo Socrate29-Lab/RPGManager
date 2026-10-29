@@ -1,5 +1,8 @@
 package fr.socrate.rpgmanager_api.reference.entity;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -15,6 +18,14 @@ public class Skill {
 
     @Column (nullable = false)
     private String description;
+
+    @ManyToMany
+    @JoinTable(
+            name = "skillCharacteristic",
+            joinColumns = @JoinColumn(name = "skillID"),
+            inverseJoinColumns = @JoinColumn(name = "characID")
+    )
+    private Set<Characteristic> baseCharacteristics = new HashSet<>();
 
     protected Skill() {}
 
