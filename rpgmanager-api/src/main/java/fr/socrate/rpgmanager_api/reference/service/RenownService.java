@@ -25,7 +25,7 @@ public class RenownService {
     public RenownResponse findById(Long id) {
         return renownRepository.findById(id)
                 .map(this::toResponse)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Renom introuvable"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Renommée introuvable"));
     }
 
     private RenownResponse toResponse(Renown renown){

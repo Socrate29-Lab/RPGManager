@@ -5,6 +5,8 @@ import fr.socrate.rpgmanager_api.rpgcharacter.linktables.CharCharacteristic;
 import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+
 import fr.socrate.rpgmanager_api.player.Player;
 import fr.socrate.rpgmanager_api.reference.entity.Characteristic;
 import fr.socrate.rpgmanager_api.reference.entity.Renown;
@@ -66,12 +68,27 @@ public class RpgCharacter {
         this.name = name;
     }
 
+    public RpgCharacter(Player player, Renown renown, String name, String height, String profession, int lifeMax, int exhaustMax, int luck){
+        this.player = player;
+        this.renown = renown;
+        this.name = name;
+        this.height = height;
+        this.profession = profession;
+        this.lifeMax = lifeMax;
+        this.currentLife = lifeMax;
+        this.exhaustMax = exhaustMax;
+        this.currentExhaust = exhaustMax;
+        this.luck = luck;
+        this.xp = 0;
+    }
+
     public void addCharacteristic(Characteristic characteristic, int score) {
         characteristics.add(new CharCharacteristic(this, characteristic, score));
     }
 
     //Getters
     public UUID getCharacterID() { return this.characterID; }
+    public Player getPlayer() { return this.player; }
     public String getName() { return this.name; }
     public String getHeight() { return this.height; }
     public String getProfession() { return this.profession; }
@@ -79,8 +96,34 @@ public class RpgCharacter {
     public int getCurrentLife() { return this.currentLife; }
     public int getExhaustMax() {return this.exhaustMax; }
     public int getCurrentExhaust() {return this.currentExhaust; }
+    public Renown getRenown() { return this.renown; }
     public int getXp() { return this.xp; }
     public int getLuck() { return this.luck; }
+    public List<CharCharacteristic> getCharacteristics() { return this.characteristics; }
 
-    //Setters
+    //Méthodes --> les avoir ici permet de garantir des règles directement avec l'entité
+    public void takeDamage(int amount) {
+        if (amount < 0) throw new IllegalArgumentException("Dégâts négatifs impossibles");
+        this.currentLife = Math.max(0, currentLife - amount);
+    }
+
+    public void heal(int amount) {
+        if (amount < 0) throw new IllegalArgumentException("Soin négatif impossible");
+        this.currentLife = Math.min(lifeMax, currentLife + amount);
+    }
+
+    public void gainXp(int amount) {
+        if (amount < 0) throw new IllegalArgumentException("XP négative");
+        this.xp += amount;
+    }
+
+    public void changeRenown(Renown renown) {
+        this.renown = Objects.requireNonNull(renown);
+    }
+
+    public void updateIdentity(String name, String height, String profession){
+        this.name = name;
+        this.height = height;
+        this.profession = profession;
+    }
 }

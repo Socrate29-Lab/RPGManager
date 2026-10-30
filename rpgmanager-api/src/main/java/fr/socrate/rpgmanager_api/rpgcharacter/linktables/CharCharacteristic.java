@@ -33,6 +33,6 @@ public class CharCharacteristic {
         this.score = score;
     }
 
-    public int GetScore() { return this.score; }
-
+    public Characteristic getCharacteristic() { return this.characteristic; }
+    public int getScore() { return this.score; }
 }
