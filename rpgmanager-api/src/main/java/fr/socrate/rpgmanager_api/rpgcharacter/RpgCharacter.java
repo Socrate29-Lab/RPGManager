@@ -30,9 +30,6 @@ public class RpgCharacter {
     private String profession;
 
     @Column(nullable = false)
-    private int lifeMax;
-
-    @Column(nullable = false)
     private int currentLife;
 
     @Column(nullable = false)
@@ -61,6 +58,10 @@ public class RpgCharacter {
     @OneToMany(mappedBy = "character", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CharCharacteristic> characteristics = new ArrayList<>();
 
+    private static final Long VIGUEUR_ID = 3L;
+    private static final int LIFE_PER_VIGUEUR = 3;
+    private static final int DEFAULT_EXHAUST_MAX = 20;
+    
     protected RpgCharacter() { }
 
     public RpgCharacter(Player player, String name) {
@@ -68,16 +69,14 @@ public class RpgCharacter {
         this.name = name;
     }
 
-    public RpgCharacter(Player player, Renown renown, String name, String height, String profession, int lifeMax, int exhaustMax, int luck){
+    public RpgCharacter(Player player, Renown renown, String name, String height, String profession, int luck){
         this.player = player;
         this.renown = renown;
         this.name = name;
         this.height = height;
         this.profession = profession;
-        this.lifeMax = lifeMax;
-        this.currentLife = lifeMax;
-        this.exhaustMax = exhaustMax;
-        this.currentExhaust = exhaustMax;
+        this.exhaustMax = DEFAULT_EXHAUST_MAX;
+        this.currentExhaust = DEFAULT_EXHAUST_MAX;
         this.luck = luck;
         this.xp = 0;
     }
@@ -92,7 +91,6 @@ public class RpgCharacter {
     public String getName() { return this.name; }
     public String getHeight() { return this.height; }
     public String getProfession() { return this.profession; }
-    public int getLifeMax() { return this.lifeMax; }
     public int getCurrentLife() { return this.currentLife; }
     public int getExhaustMax() {return this.exhaustMax; }
     public int getCurrentExhaust() {return this.currentExhaust; }
@@ -102,6 +100,22 @@ public class RpgCharacter {
     public List<CharCharacteristic> getCharacteristics() { return this.characteristics; }
 
     //Méthodes --> les avoir ici permet de garantir des règles directement avec l'entité
+    public int getLifeMax() {
+        return getCharacteristicScore(VIGUEUR_ID)*LIFE_PER_VIGUEUR;
+    }
+
+    public int getCharacteristicScore(Long characID){
+        return characteristics.stream()
+                .filter(cc -> cc.getCharacteristic().getCharacID().equals(characID))
+                .mapToInt(CharCharacteristic::getScore)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Caractéristique manquante : "+ characID));
+    }
+
+    public void restoreFullHealth() {
+        this.currentLife = getLifeMax();
+    }
+
     public void takeDamage(int amount) {
         if (amount < 0) throw new IllegalArgumentException("Dégâts négatifs impossibles");
         this.currentLife = Math.max(0, currentLife - amount);
@@ -109,7 +123,7 @@ public class RpgCharacter {
 
     public void heal(int amount) {
         if (amount < 0) throw new IllegalArgumentException("Soin négatif impossible");
-        this.currentLife = Math.min(lifeMax, currentLife + amount);
+        this.currentLife = Math.min(getLifeMax(), currentLife + amount);
     }
 
     public void gainXp(int amount) {
@@ -125,5 +139,10 @@ public class RpgCharacter {
         this.name = name;
         this.height = height;
         this.profession = profession;
+    }
+
+    public void increaseExhaustMax(int amount) {
+        if (amount <= 0) throw new IllegalArgumentException("Augmentation invalide");
+        this.exhaustMax += amount;
     }
 }

@@ -60,12 +60,12 @@ public class RpgCharacterService {
         Map<Long, Characteristic> characteristics = loadCharacteristics(request);
 
         RpgCharacter character = new RpgCharacter(player, renown, request.name(),
-                request.height(), request.profession(), request.lifeMax(), request.exhaustMax(),
-                request.luck());
+                request.height(), request.profession(), request.luck());
 
         for(var input : request.characteristics()) {
             character.addCharacteristic(characteristics.get(input.characID()), input.score());
         }
+        character.restoreFullHealth();
         return toDetail(characterRepository.save(character));
     }
 
