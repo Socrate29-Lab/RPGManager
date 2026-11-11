@@ -15,5 +15,6 @@ public record RpgCharacterDetail(
         List<CharacteristicScore> characteristics,
         List<SkillScore> skills,
         List<TalentLevel> talents,
-        List<TraitSummary> traits
+        List<TraitSummary> traits,
+        List<InventoryItem> inventory
 ) { }

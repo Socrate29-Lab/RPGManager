@@ -19,6 +19,8 @@ public class RpgCharacterController {
         this.characterService = characterService;
     }
 
+
+    //Chemins GET
     @GetMapping("/players/{playerId}/characters")
     public List<RpgCharacterSummary> getByPlayer(@PathVariable UUID playerId) {
         return characterService.findByPlayer(playerId);
@@ -29,6 +31,7 @@ public class RpgCharacterController {
         return characterService.findDetail(id);
     }
 
+    //Chemins POST
     @PostMapping("/players/{playerId}/characters")
     @ResponseStatus(HttpStatus.CREATED)
     public RpgCharacterDetail create(@PathVariable UUID playerId,
@@ -46,11 +49,30 @@ public class RpgCharacterController {
     return characterService.addTrait(id, request);
     }
 
+    @PostMapping ("/characters/{id}/inventory")
+    public RpgCharacterDetail addItem(@PathVariable UUID id, @Valid @RequestBody ItemQuantityRequest request) {
+        return characterService.addItem(id, request);
+    }
+
+    @PostMapping("/characters/{id}/inventory/{itemId}/equip")
+    public RpgCharacterDetail equip(@PathVariable UUID id, @PathVariable Long itemId,
+                                    @RequestBody(required = false) EquipRequest request) {
+        Long replaceItemID = request != null ? request.replaceItemID() : null;
+        return characterService.equip(id, itemId, replaceItemID);
+    }
+
+    @PostMapping("/characters/{id}/inventory/{itemId}/unequip")
+    public RpgCharacterDetail unequip(@PathVariable UUID id, @PathVariable Long itemId) {
+        return characterService.unequip(id, itemId);
+    }
+
+    //Chemins PUT
     @PutMapping("/character/{id}/talents")
     public RpgCharacterDetail setTalentLevel(@PathVariable UUID id, @Valid @RequestBody TalentLevelRequest request) {
         return characterService.setTalentLevel(id, request);
     }
 
+    //Chemins DELETE
     @DeleteMapping("/characters/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID id) {
@@ -66,6 +88,12 @@ public class RpgCharacterController {
     public RpgCharacterDetail removeTalent(@PathVariable UUID id, @PathVariable Long talentID) {
         return characterService.removeTalent(id, talentID);
     }
+
+    @DeleteMapping("/characters/{id}/inventory/{itemId}")
+    public RpgCharacterDetail removeItem (@PathVariable UUID id, @PathVariable Long itemId, @RequestParam(defaultValue = "1") int quantity) {
+        return characterService.removeItem(id, itemId, quantity);
+    }
 }
+
 
 

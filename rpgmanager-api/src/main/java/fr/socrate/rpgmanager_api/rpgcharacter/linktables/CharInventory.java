@@ -30,13 +30,39 @@ public class CharInventory {
 
     protected CharInventory() { }
 
-    public CharInventory(RpgCharacter character, Item item, int quantity, int equippedQuantity){
+    public CharInventory(RpgCharacter character, Item item, int quantity){
         this.character = character;
         this. item = item;
         this.quantity = quantity;
-        this.equippedQuantity = equippedQuantity;
     }
 
-    public int GetQuantity() { return this.quantity; }
-    public int GetEquippedQuantity() { return this.equippedQuantity; }
+    public Item getItem() { return item; }
+    public int getQuantity() { return this.quantity; }
+    public int getEquippedQuantity() { return this.equippedQuantity; }
+    public boolean canEquipMore() { return equippedQuantity < quantity; }
+
+    //Méthodes
+    public void addQuantity(int amount) {
+        if (amount <= 0) throw new IllegalArgumentException("Quantité invalide");
+        this.quantity += amount;
+    }
+
+    public void removeQuantity(int amount) {
+        if (amount <= 0) throw new IllegalArgumentException("Quantité invalide");
+        this.quantity = Math.max(0, quantity - amount);
+        this.equippedQuantity = Math.min(equippedQuantity, quantity); //pour ne pas garder équipé un objet supprimé
+    }
+    
+    public void equipOne() {
+        if (!canEquipMore()) throw new IllegalStateException("Tous les exemplaires sont déjà équipés");
+        equippedQuantity ++;
+    }
+
+    public void unequipOne() {
+        if (equippedQuantity > 0) equippedQuantity --;
+    }
+
+    public void unequipAll() {
+        equippedQuantity = 0;
+    }
 }

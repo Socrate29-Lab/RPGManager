@@ -30,6 +30,7 @@ public class Item {
         this.cost = cost;
     }
 
+    public Long getItemID() { return this.itemID; }
     public String getName() { return this.name; }
     public String getDescription() { return this.description; }
     public int getCost() { return this.cost; }

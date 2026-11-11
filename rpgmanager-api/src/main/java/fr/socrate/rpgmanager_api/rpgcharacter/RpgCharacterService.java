@@ -1,10 +1,13 @@
 package fr.socrate.rpgmanager_api.rpgcharacter;
 
+import fr.socrate.rpgmanager_api.item.*;
 import fr.socrate.rpgmanager_api.player.Player;
 import fr.socrate.rpgmanager_api.player.PlayerRepository;
 import fr.socrate.rpgmanager_api.reference.entity.*;
 import fr.socrate.rpgmanager_api.reference.repository.*;
 import fr.socrate.rpgmanager_api.rpgcharacter.dto.*;
+
+import org.hibernate.Hibernate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +27,7 @@ public class RpgCharacterService {
     private final SkillRepository skillRepository;  
     private final TraitRepository traitRepository;
     private final TalentRepository talentRepository;
+    private final ItemRepository itemRepository;
 
     public RpgCharacterService(RpgCharacterRepository characterRepository,
                                PlayerRepository playerRepository,
@@ -31,7 +35,8 @@ public class RpgCharacterService {
                                CharacteristicRepository characteristicRepository,
                                SkillRepository skillRepository,
                                TraitRepository traitRepository,
-                               TalentRepository talentRepository){
+                               TalentRepository talentRepository,
+                               ItemRepository itemRepository){
         this.characterRepository = characterRepository;
         this.playerRepository = playerRepository;
         this.renownRepository = renownRepository;
@@ -39,6 +44,7 @@ public class RpgCharacterService {
         this.skillRepository = skillRepository;
         this.traitRepository = traitRepository;
         this.talentRepository = talentRepository;
+        this.itemRepository = itemRepository;
     }
     
     // ------------- Lecture -----------
@@ -135,6 +141,40 @@ public class RpgCharacterService {
         return toDetail(character);
     }
 
+    // ------------- Gestion de l'inventaire -----------
+    @Transactional 
+    public RpgCharacterDetail addItem(UUID characterID, ItemQuantityRequest request) {
+        RpgCharacter character = getCharacterOrThrow(characterID);
+        Item item = itemRepository.findById(request.itemID())
+                .orElseThrow(() -> notFound("Objet introuvable"));
+
+        character.addItem(item, request.quantity());
+        return toDetail(character);
+    }
+
+    @Transactional
+    public RpgCharacterDetail removeItem(UUID characterID, Long itemID, int quantity) {
+        RpgCharacter character = getCharacterOrThrow(characterID);
+        if(!character.removeItem(itemID, quantity)) {
+            throw notFound("Le personnage ne possède pas cet objet");
+        }
+        return toDetail(character);
+    }
+
+    @Transactional
+    public RpgCharacterDetail equip(UUID characterID, Long itemID, Long replaceItemID) {
+        RpgCharacter character = getCharacterOrThrow(characterID);
+        character.equip(itemID, replaceItemID);
+        return toDetail(character);
+    }
+
+    @Transactional
+    public RpgCharacterDetail unequip(UUID characterID, Long itemID) {
+        RpgCharacter character = getCharacterOrThrow(characterID);
+        character.unequip(itemID);
+        return toDetail(character);
+    }
+
     // ------------- Méthodes internes ----------
 
     private RpgCharacter getCharacterOrThrow(UUID characterID) {
@@ -162,6 +202,17 @@ public class RpgCharacterService {
     private RpgCharacterSummary toSummary(RpgCharacter c) {
         return new RpgCharacterSummary(c.getCharacterID(), c.getName(), c.getProfession(),
                 c.getRenown().getName(), c.getCurrentLife(), c.getLifeMax());
+    }
+
+    private String itemTypeOf(Item item) {
+        return switch(Hibernate.unproxy(item)) {
+            case Weapon w -> "WEAPON";
+            case Armor a -> "ARMOR";
+            case Accessory a -> "ACCESSORY";
+            case Consumable c -> "CONSUMABLE";
+            case Ammunition a -> "AMMUNITION";
+            default -> "MISC";
+        };
     }
 
     private RpgCharacterDetail toDetail(RpgCharacter c) {
@@ -196,6 +247,15 @@ public class RpgCharacterService {
                         ct.getLevel()))
                 .toList();
 
+        List<InventoryItem> inventory = c.getInventory().stream()
+                    .map(ci -> new InventoryItem(
+                            ci.getItem().getItemID(),
+                            ci.getItem().getName(),
+                            itemTypeOf(ci.getItem()),
+                            ci.getQuantity(),
+                            ci.getEquippedQuantity()))
+                    .toList();
+
         return new RpgCharacterDetail(c.getCharacterID(), c.getName(), c.getHeight(),
                 c.getProfession(), c.getLifeMax(), c.getCurrentLife(),
                 c.getExhaustMax(), c.getCurrentExhaust(), c.getXp(), c.getLuck(),
@@ -203,7 +263,8 @@ public class RpgCharacterService {
                 characteristics,
                 skills,
                 talents,
-                traits
+                traits,
+                inventory
                 );
     }
 

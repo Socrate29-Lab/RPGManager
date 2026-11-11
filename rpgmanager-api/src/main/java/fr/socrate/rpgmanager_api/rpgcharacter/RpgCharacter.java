@@ -2,13 +2,14 @@ package fr.socrate.rpgmanager_api.rpgcharacter;
 
 import fr.socrate.rpgmanager_api.rpgcharacter.linktables.*;
 
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
 
+import org.hibernate.Hibernate;
+
+import fr.socrate.rpgmanager_api.item.Equipment;
+import fr.socrate.rpgmanager_api.item.EquipmentSlot;
+import fr.socrate.rpgmanager_api.item.Item;
 import fr.socrate.rpgmanager_api.player.Player;
 import fr.socrate.rpgmanager_api.reference.entity.*;
 import jakarta.persistence.*;
@@ -70,6 +71,10 @@ public class RpgCharacter {
     //Clé étrangère de CharTalent
     @OneToMany(mappedBy = "character", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CharTalent> talents = new ArrayList<>();
+
+    //Clé étrangère de CharInventory
+    @OneToMany(mappedBy = "character", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CharInventory> inventory = new ArrayList<>();
     
     private static final Long VIGUEUR_ID = 3L;
     private static final int LIFE_PER_VIGUEUR = 3;
@@ -114,6 +119,7 @@ public class RpgCharacter {
     public List<CharSkill> getSkills() { return List.copyOf(skills); }
     public List<CharTrait> getTraits() { return List.copyOf(traits); }
     public List<CharTalent> getTalents() { return List.copyOf(talents); }
+    public List<CharInventory> getInventory() { return List.copyOf(inventory); }
 
     //Méthodes --> les avoir ici permet de garantir des règles directement avec l'entité
     public int getLifeMax() {
@@ -224,5 +230,109 @@ public class RpgCharacter {
     //Pour retirer un talent
     public void removeTalent(Long talentID) {
         talents.removeIf(ct -> ct.getTalent().getTalentID().equals(talentID));
+    }
+
+    private Optional<CharInventory> findInventoryLine(Long itemID) {
+        return inventory.stream()
+                .filter(ci -> ci.getItem().getItemID().equals(itemID))
+                .findFirst();
+    }
+
+    public void addItem(Item item, int quantity) {
+        findInventoryLine(item.getItemID())
+                .ifPresentOrElse(
+                    ci -> ci.addQuantity(quantity),
+                    () -> inventory.add(new CharInventory(this, item, quantity)));
+    }
+
+    public boolean removeItem(Long itemID, int quantity) {
+        Optional<CharInventory> line = findInventoryLine(itemID);
+        if (line.isEmpty()) return false;
+
+        CharInventory ci = line.get();
+        ci.removeQuantity(quantity);
+        if (ci.getQuantity() == 0) {
+            inventory.remove(ci);
+        }
+        return true;
+    }
+
+    public void equip(Long itemID, Long replaceItemID) {
+        CharInventory line = findInventoryLine(itemID)
+                .orElseThrow(()-> new NoSuchElementException("Le personnage ne possède pas cet objet"));
+
+        if(!(Hibernate.unproxy(line.getItem()) instanceof Equipment equipment)) {
+            throw new IllegalArgumentException("Cet objet ne peut pas être équipé");
+        }
+        if(!line.canEquipMore()) {
+            throw new IllegalStateException("Tous les exemplaires sont déjà équipés");
+        }
+
+        EquipmentSlot slot = equipment.getSlot();
+        makeRoom(slot, replaceItemID);
+        line.equipOne();
+    }
+
+    public void unequip(Long itemId) {
+        findInventoryLine(itemId)
+                .orElseThrow(() -> new NoSuchElementException("Le personnage ne possède pas cet objet"))
+                .unequipOne();
+    }
+    
+    //Si un item est déjà équipé à l'emplacement où on veut en équiper un second
+    private void makeRoom(EquipmentSlot slot, Long replaceItemID) {
+    EquipmentSlot.Zone zone = slot.getZone();
+    List<CharInventory> equippedInZone = equippedIn(zone);
+
+        if (slot.getUnits() == zone.getCapacity()) {
+            equippedInZone.forEach(CharInventory::unequipAll);
+            return;
+        }
+
+        if (usedUnits(equippedInZone) + slot.getUnits() <= zone.getCapacity()) {
+            return;
+        }
+
+        Optional<CharInventory> twoHanded = equippedInZone.stream()
+                .filter(ci -> slotOf(ci).getUnits() == zone.getCapacity())
+                .findFirst();
+        if (twoHanded.isPresent()) {
+            twoHanded.get().unequipAll();
+            return;
+        }
+
+        if (equippedInZone.size() == 1) {
+            equippedInZone.get(0).unequipOne();
+            return;
+        }
+
+        // Plusieurs objets différents : il faut savoir lequel remplacer
+        if (replaceItemID == null) {
+            throw new IllegalStateException("Précisez l'objet à remplacer");
+        }
+        equippedInZone.stream()
+                .filter(ci -> ci.getItem().getItemID().equals(replaceItemID))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("L'objet à remplacer n'est pas équipé dans cette zone"))
+                .unequipOne();
+    }
+
+    //Pour savoir quels zones et slots sont déjà équippés
+    private List<CharInventory> equippedIn(EquipmentSlot.Zone zone) {
+        return inventory.stream()
+                .filter(ci -> ci.getEquippedQuantity() > 0)
+                .filter(ci -> slotOf(ci).getZone() == zone)
+                .toList();
+    }
+
+    
+    private int usedUnits(List<CharInventory> lines) {
+        return lines.stream()
+                .mapToInt(ci -> ci.getEquippedQuantity() * slotOf(ci).getUnits())
+                .sum();
+    }
+
+    private EquipmentSlot slotOf(CharInventory ci) {
+        return ((Equipment) Hibernate.unproxy(ci.getItem())).getSlot();
     }
 }
