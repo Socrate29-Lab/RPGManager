@@ -2,12 +2,8 @@ package fr.socrate.rpgmanager_api.rpgcharacter;
 
 import fr.socrate.rpgmanager_api.player.Player;
 import fr.socrate.rpgmanager_api.player.PlayerRepository;
-import fr.socrate.rpgmanager_api.reference.entity.Characteristic;
-import fr.socrate.rpgmanager_api.reference.entity.Renown;
-import fr.socrate.rpgmanager_api.reference.entity.Skill;
-import fr.socrate.rpgmanager_api.reference.repository.CharacteristicRepository;
-import fr.socrate.rpgmanager_api.reference.repository.RenownRepository;
-import fr.socrate.rpgmanager_api.reference.repository.SkillRepository;
+import fr.socrate.rpgmanager_api.reference.entity.*;
+import fr.socrate.rpgmanager_api.reference.repository.*;
 import fr.socrate.rpgmanager_api.rpgcharacter.dto.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -26,17 +22,23 @@ public class RpgCharacterService {
     private final RenownRepository renownRepository;
     private final CharacteristicRepository characteristicRepository;
     private final SkillRepository skillRepository;  
+    private final TraitRepository traitRepository;
+    private final TalentRepository talentRepository;
 
     public RpgCharacterService(RpgCharacterRepository characterRepository,
                                PlayerRepository playerRepository,
                                RenownRepository renownRepository,
                                CharacteristicRepository characteristicRepository,
-                               SkillRepository skillRepository){
+                               SkillRepository skillRepository,
+                               TraitRepository traitRepository,
+                               TalentRepository talentRepository){
         this.characterRepository = characterRepository;
         this.playerRepository = playerRepository;
         this.renownRepository = renownRepository;
         this.characteristicRepository = characteristicRepository;
         this.skillRepository = skillRepository;
+        this.traitRepository = traitRepository;
+        this.talentRepository = talentRepository;
     }
     
     // ------------- Lecture -----------
@@ -74,6 +76,7 @@ public class RpgCharacterService {
         return toDetail(characterRepository.save(character));
     }
 
+    // ------------ Ajout de points dans les compétences à la création du perso -------------------- 
     @Transactional
     public RpgCharacterDetail investInSkill(UUID characterID, SkillInvestRequest request) {
         RpgCharacter character = getCharacterOrThrow(characterID);
@@ -84,12 +87,53 @@ public class RpgCharacterService {
         return toDetail(character);
     }
 
-    // ------------ Suppression (pour le moment supprime vraiment, voir pour mettre des Deleted=1) ---------- 
+    // ------------ Ajout des traits au personnage à la création du perso ------------------
+    @Transactional 
+    public RpgCharacterDetail addTrait(UUID characterID, TraitAddRequest request) {
+        RpgCharacter character = getCharacterOrThrow(characterID);
+        Trait trait = traitRepository.findById(request.traitID())
+                .orElseThrow(() -> notFound("Trait introuvable"));
+
+        if (character.hasTrait(trait)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Le personnage possède déjà ce trait");
+        }
+        character.addTrait(trait);
+        return toDetail(character);
+    }
+
+    // ----------- Ajout des talents du personnage -------------
+    @Transactional 
+    public RpgCharacterDetail setTalentLevel(UUID characterID, TalentLevelRequest request) {
+        RpgCharacter character = getCharacterOrThrow(characterID);
+        Talent talent = talentRepository.findById(request.talentID())
+                .orElseThrow(() -> notFound("Talent introuvable"));
+        
+        character.setTalentLevel(talent,request.level());
+        return toDetail(character);
+    }
+    
+
+    // ------------ Suppression du personnage (pour le moment supprime vraiment, voir pour mettre des Deleted=1) ---------- 
     @Transactional 
     public void delete(UUID characterID) {
         characterRepository.delete(getCharacterOrThrow(characterID));
     }
 
+    // ----------- Suppression d'un trait ---------
+    @Transactional
+    public RpgCharacterDetail removeTrait(UUID characterID, Long traitID) {
+        RpgCharacter character = getCharacterOrThrow(characterID);
+        character.removeTrait(traitID);
+        return toDetail(character);
+    }
+
+    // ---------- Suppression d'un talent -----------
+    @Transactional 
+    public RpgCharacterDetail removeTalent(UUID characterID, Long talentID) {
+        RpgCharacter character = getCharacterOrThrow(characterID);
+        character.removeTalent(talentID);
+        return toDetail(character);
+    }
 
     // ------------- Méthodes internes ----------
 
@@ -128,12 +172,28 @@ public class RpgCharacterService {
                         cc.getScore()))
                 .toList();
 
-        List<SkillScore> skills = c.getSkills().stream()
-                .map(cs -> new SkillScore(
-                        cs.getSkill().getSkillID(),
-                        cs.getSkill().getName(),
-                        cs.getScore(),
-                        c.computeSkillTotal(cs)))
+        List<SkillScore> skills = skillRepository.findAll().stream()
+                .map(skill -> new SkillScore(
+                        skill.getSkillID(),
+                        skill.getName(),
+                        c.getInvestedPoints(skill),
+                        c.computeSkillTotal(skill)))
+                .toList();
+
+        List<TraitSummary> traits = c.getTraits().stream()
+                    .map(ct -> new TraitSummary(
+                            ct.getTrait().getTraitID(),
+                            ct.getTrait().getName(),
+                            ct.getTrait().getTraitType(),
+                            ct.getTrait().getCost(),
+                            ct.getTrait().getModulation()))
+                    .toList();
+
+        List<TalentLevel> talents = c.getTalents().stream()
+                .map(ct -> new TalentLevel(
+                        ct.getTalent().getTalentID(),
+                        ct.getTalent().getName(),
+                        ct.getLevel()))
                 .toList();
 
         return new RpgCharacterDetail(c.getCharacterID(), c.getName(), c.getHeight(),
@@ -142,7 +202,9 @@ public class RpgCharacterService {
                 c.getRenown().getRenownID(), c.getRenown().getName(),
                 characteristics,
                 skills,
-                List.of(), List.of());   //talents, traits : plus tard
+                talents,
+                traits
+                );
     }
 
     private ResponseStatusException notFound(String message) {

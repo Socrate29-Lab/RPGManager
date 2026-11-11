@@ -1,7 +1,6 @@
 package fr.socrate.rpgmanager_api.rpgcharacter;
 
-import fr.socrate.rpgmanager_api.rpgcharacter.linktables.CharCharacteristic;
-import fr.socrate.rpgmanager_api.rpgcharacter.linktables.CharSkill;
+import fr.socrate.rpgmanager_api.rpgcharacter.linktables.*;
 
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -11,9 +10,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import fr.socrate.rpgmanager_api.player.Player;
-import fr.socrate.rpgmanager_api.reference.entity.Characteristic;
-import fr.socrate.rpgmanager_api.reference.entity.Renown;
-import fr.socrate.rpgmanager_api.reference.entity.Skill;
+import fr.socrate.rpgmanager_api.reference.entity.*;
 import jakarta.persistence.*;
 
 @Entity
@@ -65,6 +62,14 @@ public class RpgCharacter {
     //Clé étrangère de CharSkill
     @OneToMany(mappedBy = "character", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CharSkill> skills = new ArrayList<>();
+
+    //Clé étrangère de CharTrait
+    @OneToMany(mappedBy = "character", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CharTrait> traits = new ArrayList<>();
+
+    //Clé étrangère de CharTalent
+    @OneToMany(mappedBy = "character", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CharTalent> talents = new ArrayList<>();
     
     private static final Long VIGUEUR_ID = 3L;
     private static final int LIFE_PER_VIGUEUR = 3;
@@ -107,6 +112,8 @@ public class RpgCharacter {
     public int getLuck() { return this.luck; }
     public List<CharCharacteristic> getCharacteristics() { return this.characteristics; }
     public List<CharSkill> getSkills() { return List.copyOf(skills); }
+    public List<CharTrait> getTraits() { return List.copyOf(traits); }
+    public List<CharTalent> getTalents() { return List.copyOf(talents); }
 
     //Méthodes --> les avoir ici permet de garantir des règles directement avec l'entité
     public int getLifeMax() {
@@ -155,6 +162,7 @@ public class RpgCharacter {
         this.exhaustMax += amount;
     }
 
+    //Pour ajouter des points dans les compétences à la création de personnage
     public void investInSkill(Skill skill, int points) {
         skills.stream()
               .filter(cs -> cs.getSkill().getSkillID().equals(skill.getSkillID()))
@@ -164,8 +172,9 @@ public class RpgCharacter {
               () -> skills.add(new CharSkill(this, skill, points)));
     }
 
-    public int computeSkillTotal(CharSkill charSkill) {
-        Set<Long> baseIds = charSkill.getSkill().getBaseCharacteristics().stream()
+    //Pour ajouter la liste de toutes les compétences à la feuille de personnage (elles ont un score de base, calculé sur les caractéristiques du personnage)
+    public int computeSkillTotal(Skill skill) {
+        Set<Long> baseIds = skill.getBaseCharacteristics().stream()
                             .map(Characteristic::getCharacID)
                             .collect(Collectors.toSet());
 
@@ -174,6 +183,46 @@ public class RpgCharacter {
                                  .mapToInt(CharCharacteristic::getScore)
                                  .sum();
 
-        return Math.ceilDiv(sum, baseIds.size()) + charSkill.getScore();              
+        return Math.ceilDiv(sum, baseIds.size()) + getInvestedPoints(skill);             
+    }
+
+    //Pour ajouter les points investis dans les compétences
+    public int getInvestedPoints(Skill skill) {
+        return skills.stream()
+                .filter(cs -> cs.getSkill().getSkillID().equals(skill.getSkillID()))
+                .mapToInt(CharSkill::getScore)
+                .findFirst()
+                .orElse(0);
+    }
+
+    //Vérifier si le personnage a déjà un trait (Qualité/Défaut)
+    public boolean hasTrait(Trait trait) {
+        return traits.stream().anyMatch(ct -> ct.getTrait().getTraitID().equals(trait.getTraitID()));
+    }
+
+    //Pour ajouter un trait
+    public void addTrait(Trait trait) {
+        if (hasTrait(trait)) throw new IllegalStateException("Trait déjà possédé");
+        traits.add(new CharTrait(this, trait));
+    }
+
+    //Pour retirer un trait
+    public void removeTrait(Long traitID) {
+        traits.removeIf(ct -> ct.getTrait().getTraitID().equals(traitID));
+    }
+
+    //Pour ajouter un talent ou modifier son niveau
+    public void setTalentLevel(Talent talent, int level) {
+        talents.stream()
+               .filter(ct -> ct.getTalent().getTalentID().equals(talent.getTalentID()))
+               .findFirst()
+               .ifPresentOrElse(
+                ct -> ct.changeLevel(level),
+                () -> talents.add(new CharTalent(this, talent, level)));
+    }
+
+    //Pour retirer un talent
+    public void removeTalent(Long talentID) {
+        talents.removeIf(ct -> ct.getTalent().getTalentID().equals(talentID));
     }
 }

@@ -33,5 +33,11 @@ public class CharTalent {
         this.level = level;
     }
 
-    public int GetLevel() { return this.level; }
+    public Talent getTalent() { return talent; }
+    public int getLevel() { return this.level; }
+
+    public void changeLevel(int level) {
+        if (level <= 0) throw new IllegalArgumentException("Niveau invalide");
+        this.level = level;
+    }
 }

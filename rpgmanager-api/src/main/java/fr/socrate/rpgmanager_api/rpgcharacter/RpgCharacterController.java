@@ -36,15 +36,35 @@ public class RpgCharacterController {
         return characterService.create(playerId, request);
     }
 
+    @PostMapping("/character/{id}/skills")
+    public RpgCharacterDetail investInSkill(@PathVariable UUID id, @Valid @RequestBody SkillInvestRequest request) {
+    return characterService.investInSkill(id, request);
+    }
+
+    @PostMapping("/characters/{id}/traits")
+    public RpgCharacterDetail addTrait(@PathVariable UUID id, @Valid @RequestBody TraitAddRequest request) {
+    return characterService.addTrait(id, request);
+    }
+
+    @PutMapping("/character/{id}/talents")
+    public RpgCharacterDetail setTalentLevel(@PathVariable UUID id, @Valid @RequestBody TalentLevelRequest request) {
+        return characterService.setTalentLevel(id, request);
+    }
+
     @DeleteMapping("/characters/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID id) {
         characterService.delete(id);
     }
 
-    @PostMapping("/character/{id}/skills")
-    public RpgCharacterDetail investInSkill(@PathVariable UUID id, @Valid @RequestBody SkillInvestRequest request) {
-    return characterService.investInSkill(id, request);
+    @DeleteMapping("/characters/{id}/traits/{traitID}")
+    public RpgCharacterDetail removeTrait(@PathVariable UUID id, @PathVariable Long traitID) {
+    return characterService.removeTrait(id, traitID);
+    }
+
+    @DeleteMapping("/characters/{id}/talents/{talentID}")
+    public RpgCharacterDetail removeTalent(@PathVariable UUID id, @PathVariable Long talentID) {
+        return characterService.removeTalent(id, talentID);
     }
 }
 
