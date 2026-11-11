@@ -42,7 +42,7 @@ public class RpgCharacterController {
         characterService.delete(id);
     }
 
-    @PostMapping("/character/{id]/skills")
+    @PostMapping("/character/{id}/skills")
     public RpgCharacterDetail investInSkill(@PathVariable UUID id, @Valid @RequestBody SkillInvestRequest request) {
     return characterService.investInSkill(id, request);
     }
