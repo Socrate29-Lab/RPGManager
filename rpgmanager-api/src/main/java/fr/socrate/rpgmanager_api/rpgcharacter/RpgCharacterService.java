@@ -4,8 +4,10 @@ import fr.socrate.rpgmanager_api.player.Player;
 import fr.socrate.rpgmanager_api.player.PlayerRepository;
 import fr.socrate.rpgmanager_api.reference.entity.Characteristic;
 import fr.socrate.rpgmanager_api.reference.entity.Renown;
+import fr.socrate.rpgmanager_api.reference.entity.Skill;
 import fr.socrate.rpgmanager_api.reference.repository.CharacteristicRepository;
 import fr.socrate.rpgmanager_api.reference.repository.RenownRepository;
+import fr.socrate.rpgmanager_api.reference.repository.SkillRepository;
 import fr.socrate.rpgmanager_api.rpgcharacter.dto.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -23,15 +25,18 @@ public class RpgCharacterService {
     private final PlayerRepository playerRepository;
     private final RenownRepository renownRepository;
     private final CharacteristicRepository characteristicRepository;
+    private final SkillRepository skillRepository;  
 
     public RpgCharacterService(RpgCharacterRepository characterRepository,
                                PlayerRepository playerRepository,
                                RenownRepository renownRepository,
-                               CharacteristicRepository characteristicRepository){
+                               CharacteristicRepository characteristicRepository,
+                               SkillRepository skillRepository){
         this.characterRepository = characterRepository;
         this.playerRepository = playerRepository;
         this.renownRepository = renownRepository;
         this.characteristicRepository = characteristicRepository;
+        this.skillRepository = skillRepository;
     }
     
     // ------------- Lecture -----------
@@ -67,6 +72,16 @@ public class RpgCharacterService {
         }
         character.restoreFullHealth();
         return toDetail(characterRepository.save(character));
+    }
+
+    @Transactional
+    public RpgCharacterDetail investInSkill(UUID characterID, SkillInvestRequest request) {
+        RpgCharacter character = getCharacterOrThrow(characterID);
+        Skill skill = skillRepository.findById(request.skillID())
+                .orElseThrow(() -> notFound("Compétence introuvable"));
+
+        character.investInSkill(skill, request.points());
+        return toDetail(character);
     }
 
     // ------------ Suppression (pour le moment supprime vraiment, voir pour mettre des Deleted=1) ---------- 
@@ -113,12 +128,21 @@ public class RpgCharacterService {
                         cc.getScore()))
                 .toList();
 
+        List<SkillScore> skills = c.getSkills().stream()
+                .map(cs -> new SkillScore(
+                        cs.getSkill().getSkillID(),
+                        cs.getSkill().getName(),
+                        cs.getScore(),
+                        c.computeSkillTotal(cs)))
+                .toList();
+
         return new RpgCharacterDetail(c.getCharacterID(), c.getName(), c.getHeight(),
                 c.getProfession(), c.getLifeMax(), c.getCurrentLife(),
                 c.getExhaustMax(), c.getCurrentExhaust(), c.getXp(), c.getLuck(),
                 c.getRenown().getRenownID(), c.getRenown().getName(),
                 characteristics,
-                List.of(), List.of(), List.of());   // compétences, talents, traits : plus tard
+                skills,
+                List.of(), List.of());   //talents, traits : plus tard
     }
 
     private ResponseStatusException notFound(String message) {

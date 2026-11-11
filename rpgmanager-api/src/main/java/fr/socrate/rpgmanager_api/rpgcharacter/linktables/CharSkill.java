@@ -33,6 +33,11 @@ public class CharSkill {
         this.score = score;
     }
 
-    public int GetScore() { return this.score; }
+    public Skill getSkill() { return this.skill; }
+    public int getScore() { return this.score; }
 
+    public void addPoints(int points) {
+        if (points <= 0) throw new IllegalArgumentException("Nombre de points invalide");
+        this.score += points;
+    }
 }

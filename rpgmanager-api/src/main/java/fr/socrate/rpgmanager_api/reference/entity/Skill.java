@@ -1,5 +1,6 @@
 package fr.socrate.rpgmanager_api.reference.entity;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -25,7 +26,12 @@ public class Skill {
             joinColumns = @JoinColumn(name = "skillID"),
             inverseJoinColumns = @JoinColumn(name = "characID")
     )
+
     private Set<Characteristic> baseCharacteristics = new HashSet<>();
+    
+    public Set<Characteristic> getBaseCharacteristics() {
+        return Collections.unmodifiableSet(baseCharacteristics);
+    }
 
     protected Skill() {}
 

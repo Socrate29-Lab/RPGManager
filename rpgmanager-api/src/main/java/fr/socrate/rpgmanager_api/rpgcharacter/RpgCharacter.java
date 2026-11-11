@@ -1,15 +1,19 @@
 package fr.socrate.rpgmanager_api.rpgcharacter;
 
 import fr.socrate.rpgmanager_api.rpgcharacter.linktables.CharCharacteristic;
+import fr.socrate.rpgmanager_api.rpgcharacter.linktables.CharSkill;
 
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import fr.socrate.rpgmanager_api.player.Player;
 import fr.socrate.rpgmanager_api.reference.entity.Characteristic;
 import fr.socrate.rpgmanager_api.reference.entity.Renown;
+import fr.socrate.rpgmanager_api.reference.entity.Skill;
 import jakarta.persistence.*;
 
 @Entity
@@ -58,6 +62,10 @@ public class RpgCharacter {
     @OneToMany(mappedBy = "character", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CharCharacteristic> characteristics = new ArrayList<>();
 
+    //Clé étrangère de CharSkill
+    @OneToMany(mappedBy = "character", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CharSkill> skills = new ArrayList<>();
+    
     private static final Long VIGUEUR_ID = 3L;
     private static final int LIFE_PER_VIGUEUR = 3;
     private static final int DEFAULT_EXHAUST_MAX = 20;
@@ -98,6 +106,7 @@ public class RpgCharacter {
     public int getXp() { return this.xp; }
     public int getLuck() { return this.luck; }
     public List<CharCharacteristic> getCharacteristics() { return this.characteristics; }
+    public List<CharSkill> getSkills() { return List.copyOf(skills); }
 
     //Méthodes --> les avoir ici permet de garantir des règles directement avec l'entité
     public int getLifeMax() {
@@ -144,5 +153,27 @@ public class RpgCharacter {
     public void increaseExhaustMax(int amount) {
         if (amount <= 0) throw new IllegalArgumentException("Augmentation invalide");
         this.exhaustMax += amount;
+    }
+
+    public void investInSkill(Skill skill, int points) {
+        skills.stream()
+              .filter(cs -> cs.getSkill().getSkillID().equals(skill.getSkillID()))
+              .findFirst()
+              .ifPresentOrElse(
+              cs -> cs.addPoints(points),
+              () -> skills.add(new CharSkill(this, skill, points)));
+    }
+
+    public int computeSkillTotal(CharSkill charSkill) {
+        Set<Long> baseIds = charSkill.getSkill().getBaseCharacteristics().stream()
+                            .map(Characteristic::getCharacID)
+                            .collect(Collectors.toSet());
+
+        int sum = characteristics.stream()
+                                 .filter(cc -> baseIds.contains(cc.getCharacteristic().getCharacID()))
+                                 .mapToInt(CharCharacteristic::getScore)
+                                 .sum();
+
+        return Math.ceilDiv(sum, baseIds.size()) + charSkill.getScore();              
     }
 }
