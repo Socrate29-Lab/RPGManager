@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import org.hibernate.Hibernate;
 
+import fr.socrate.rpgmanager_api.item.Consumable;
 import fr.socrate.rpgmanager_api.item.Equipment;
 import fr.socrate.rpgmanager_api.item.EquipmentSlot;
 import fr.socrate.rpgmanager_api.item.Item;
@@ -271,6 +272,21 @@ public class RpgCharacter {
         return true;
     }
 
+    public void useConsumable(Long itemID) {
+        CharInventory line = findInventoryLine(itemID)
+                .orElseThrow(() -> new NoSuchElementException("Le personnage ne possède pas cet objet"));
+
+        if (!(Hibernate.unproxy(line.getItem()) instanceof Consumable consumable)) {
+            throw new IllegalArgumentException("Cet objet n'est pas un consommable");
+        }
+
+        line.useOne(consumable.getUses());
+
+        if (line.getQuantity() == 0) {
+            inventory.remove(line);
+        }
+    }
+
     public void equip(Long itemID, Long replaceItemID) {
         CharInventory line = findInventoryLine(itemID)
                 .orElseThrow(()-> new NoSuchElementException("Le personnage ne possède pas cet objet"));
@@ -339,7 +355,6 @@ public class RpgCharacter {
                 .toList();
     }
 
-    
     private int usedUnits(List<CharInventory> lines) {
         return lines.stream()
                 .mapToInt(ci -> ci.getEquippedQuantity() * slotOf(ci).getUnits())

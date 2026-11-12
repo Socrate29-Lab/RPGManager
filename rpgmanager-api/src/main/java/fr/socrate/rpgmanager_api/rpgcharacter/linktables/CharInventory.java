@@ -28,6 +28,9 @@ public class CharInventory {
     @Column (nullable = false)
     private int equippedQuantity;
 
+    @Column (nullable = false)
+    private int remainingUses = 0;
+
     protected CharInventory() { }
 
     public CharInventory(RpgCharacter character, Item item, int quantity){
@@ -40,6 +43,7 @@ public class CharInventory {
     public int getQuantity() { return this.quantity; }
     public int getEquippedQuantity() { return this.equippedQuantity; }
     public boolean canEquipMore() { return equippedQuantity < quantity; }
+    public int getRemainingUses() { return remainingUses; }
 
     //Méthodes
     public void addQuantity(int amount) {
@@ -64,5 +68,17 @@ public class CharInventory {
 
     public void unequipAll() {
         equippedQuantity = 0;
+    }
+
+    public void useOne(int usesPerUnit) {
+        if (quantity == 0) throw new IllegalStateException("Plus aucun exemplaire disponible");
+        if (remainingUses == 0) {
+            remainingUses = usesPerUnit;
+        }
+        remainingUses --;
+
+        if (remainingUses == 0) {
+            quantity --;
+        }
     }
 }

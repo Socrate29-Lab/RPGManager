@@ -91,6 +91,11 @@ public class RpgCharacterController {
         return characterService.gainXp(id, request.amount());
     }
 
+    @PostMapping("/characters/{id}/inventory/{itemId}/use")
+    public RpgCharacterDetail useConsumable(@PathVariable UUID id, @PathVariable Long itemId) {
+        return characterService.useConsumable(id, itemId);
+    }
+
     //Chemins PUT
     @PutMapping("/character/{id}/talents")
     public RpgCharacterDetail setTalentLevel(@PathVariable UUID id, @Valid @RequestBody TalentLevelRequest request) {

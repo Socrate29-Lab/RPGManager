@@ -175,6 +175,11 @@ public class RpgCharacterService {
         return toDetail(character);
     }
 
+    @Transactional
+    public RpgCharacterDetail useConsumable(UUID id, Long itemID) {
+        return modify(id, c -> c.useConsumable(itemID));
+    }
+
     // ----------- Actions sur le personnage (dégâts, soins, fatigue, repos, xp, changement de renommée, etc) -------
     @Transactional
     public RpgCharacterDetail takeDamage(UUID id, int amount) {
@@ -296,7 +301,8 @@ public class RpgCharacterService {
                             ci.getItem().getName(),
                             ItemType.of(ci.getItem()).name(),
                             ci.getQuantity(),
-                            ci.getEquippedQuantity()))
+                            ci.getEquippedQuantity(),
+                            ci.getRemainingUses()))
                     .toList();
 
         return new RpgCharacterDetail(c.getCharacterID(), c.getName(), c.getHeight(),

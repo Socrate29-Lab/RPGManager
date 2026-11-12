@@ -5,5 +5,6 @@ public record InventoryItem(
         String name,
         String itemType,
         int quantity,
-        int equippedQuantity
+        int equippedQuantity,
+        int remainingUses
 ) { }
