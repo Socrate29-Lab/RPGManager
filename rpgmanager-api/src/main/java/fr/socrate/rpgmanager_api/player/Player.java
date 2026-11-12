@@ -18,6 +18,10 @@ public class Player {
     @Column (nullable = false)
     private String password;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role = Role.PLAYER;
+
     protected Player() {}
 
     public Player(String login, String password){
@@ -25,9 +29,10 @@ public class Player {
         this.password = password;
     }
 
-    public UUID getPlayerId() { return playerID; }
-    public String getLogin() { return login; }
-    public String getPassword() { return password; }
+    public UUID getPlayerId() { return this.playerID; }
+    public String getLogin() { return this.login; }
+    public String getPassword() { return this.password; }
+    public Role getRole() { return this.role; }
     public void setLogin(String login) { this.login = login; }
     public void setPassword(String password) { this.password = password; }
 }

@@ -44,6 +44,7 @@ public class AuthService {
                 .expiresAt(expiresAt)
                 .subject(player.getPlayerId().toString())
                 .claim("login", player.getLogin())
+                .claim("role", player.getRole().name())
                 .build();
 
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
