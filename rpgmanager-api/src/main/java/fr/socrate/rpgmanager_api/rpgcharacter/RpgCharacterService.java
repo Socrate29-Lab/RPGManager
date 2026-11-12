@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -174,6 +175,54 @@ public class RpgCharacterService {
         return toDetail(character);
     }
 
+    // ----------- Actions sur le personnage (dégâts, soins, fatigue, repos, xp, changement de renommée, etc) -------
+    @Transactional
+    public RpgCharacterDetail takeDamage(UUID id, int amount) {
+        return modify(id, c -> c.takeDamage(amount));
+    }
+
+    @Transactional
+    public RpgCharacterDetail heal(UUID id, int amount) {
+        return modify(id, c -> c.heal(amount));
+    }
+
+    @Transactional 
+    public RpgCharacterDetail fullHeal(UUID id) {
+        return modify(id, c -> c.restoreFullHealth());
+    }
+
+    @Transactional
+    public RpgCharacterDetail exhaust(UUID id, int amount) {
+        return modify(id, c -> c.exhaust(amount));
+    }
+
+    @Transactional
+    public RpgCharacterDetail rest(UUID id, int amount) {
+        return modify(id, c -> c.rest(amount));
+    }
+
+    @Transactional 
+    public RpgCharacterDetail fullRest(UUID id) {
+        return modify(id, c -> c.restoreFullExhaust());
+    }
+
+    @Transactional
+    public RpgCharacterDetail gainXp(UUID id, int amount) {
+        return modify(id, c -> c.gainXp(amount));
+    }
+
+    @Transactional
+    public RpgCharacterDetail changeRenown(UUID id, Long renownID) {
+        Renown renown = renownRepository.findById(renownID)
+                .orElseThrow(() -> notFound("Renommée introuvable"));
+        return modify(id, c -> c.changeRenown(renown));
+    }
+
+    @Transactional
+    public RpgCharacterDetail updateIdentity(UUID id, IdentityUpdateRequest request) {
+        return modify(id, c -> c.updateIdentity(request.name(), request.height(), request.profession()));
+    }
+
     // ------------- Méthodes internes ----------
 
     private RpgCharacter getCharacterOrThrow(UUID characterID) {
@@ -201,6 +250,12 @@ public class RpgCharacterService {
     private RpgCharacterSummary toSummary(RpgCharacter c) {
         return new RpgCharacterSummary(c.getCharacterID(), c.getName(), c.getProfession(),
                 c.getRenown().getName(), c.getCurrentLife(), c.getLifeMax());
+    }
+
+    private RpgCharacterDetail modify(UUID characterID, Consumer<RpgCharacter> action){
+        RpgCharacter character = getCharacterOrThrow(characterID);
+        action.accept(character);
+        return toDetail(character);
     }
 
     private RpgCharacterDetail toDetail(RpgCharacter c) {

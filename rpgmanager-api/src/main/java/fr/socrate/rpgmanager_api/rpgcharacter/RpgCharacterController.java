@@ -66,11 +66,56 @@ public class RpgCharacterController {
         return characterService.unequip(id, itemId);
     }
 
+    @PostMapping("/characters/{id}/damage")
+    public RpgCharacterDetail takeDamage(@PathVariable UUID id, @Valid @RequestBody AmountRequest request) {
+        return characterService.takeDamage(id, request.amount());
+    }
+
+    @PostMapping("/characters/{id}/heal")
+    public RpgCharacterDetail heal(@PathVariable UUID id, @Valid @RequestBody AmountRequest request) {
+        return characterService.heal(id, request.amount());
+    }
+
+    @PostMapping("/characters/{id}/exhaust")
+    public RpgCharacterDetail exhaust(@PathVariable UUID id, @Valid @RequestBody AmountRequest request) {
+        return characterService.exhaust(id, request.amount());
+    }
+
+    @PostMapping("/characters/{id}/rest")
+    public RpgCharacterDetail rest(@PathVariable UUID id, @Valid @RequestBody AmountRequest request) {
+        return characterService.rest(id, request.amount());
+    }
+
+    @PostMapping("/characters/{id}/xp")
+    public RpgCharacterDetail gainXp(@PathVariable UUID id, @Valid @RequestBody AmountRequest request) {
+        return characterService.gainXp(id, request.amount());
+    }
+
     //Chemins PUT
     @PutMapping("/character/{id}/talents")
     public RpgCharacterDetail setTalentLevel(@PathVariable UUID id, @Valid @RequestBody TalentLevelRequest request) {
         return characterService.setTalentLevel(id, request);
     }
+
+    @PutMapping("/characters/{id}/renown")
+    public RpgCharacterDetail changeRenown(@PathVariable UUID id, @Valid @RequestBody RenownChangeRequest request) {
+        return characterService.changeRenown(id, request.renownID());
+    }
+
+    @PutMapping("/characters/{id}/identity")
+    public RpgCharacterDetail updateIdentity(@PathVariable UUID id, @Valid @RequestBody IdentityUpdateRequest request) {
+        return characterService.updateIdentity(id, request);
+    }
+
+    @PutMapping("/characters/{id}/full-heal")
+    public RpgCharacterDetail fullHeal(@PathVariable UUID id) {
+        return characterService.fullHeal(id);
+    }
+
+    @PutMapping("/characters/{id}/full-rest")
+    public RpgCharacterDetail fullRest(@PathVariable UUID id) {
+        return characterService.fullRest(id);
+}
 
     //Chemins DELETE
     @DeleteMapping("/characters/{id}")

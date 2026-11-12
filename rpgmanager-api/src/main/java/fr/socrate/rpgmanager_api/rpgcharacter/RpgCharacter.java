@@ -153,6 +153,20 @@ public class RpgCharacter {
         this.xp += amount;
     }
 
+    public void exhaust(int amount) {
+        if (amount < 0) throw new IllegalArgumentException("Epuisement négatif");
+        this.currentExhaust = Math.max(0, currentExhaust - amount);
+    }
+
+    public void rest(int amount) {
+        if (amount < 0) throw new IllegalArgumentException("Repos négatif");
+        this.currentExhaust = Math.min(exhaustMax, currentExhaust + amount);
+    }
+
+    public void restoreFullExhaust() {
+        this.currentExhaust = getExhaustMax();
+    }
+
     public void changeRenown(Renown renown) {
         this.renown = Objects.requireNonNull(renown);
     }
