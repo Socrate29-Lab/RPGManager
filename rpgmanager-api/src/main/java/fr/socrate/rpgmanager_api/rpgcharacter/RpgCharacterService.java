@@ -58,8 +58,8 @@ public class RpgCharacterService {
 
     //Lecture d'UN personnage --> Pour l'affichage de sa fiche complète
     @Transactional (readOnly = true)
-    public RpgCharacterDetail findDetail(UUID characterID) {
-        return toDetail(getCharacterOrThrow(characterID));
+    public RpgCharacterDetail findDetail(UUID characterID, UUID playerID) {
+        return toDetail(getCharacterOrThrow(characterID, playerID));
     }
 
     // ------------ Création -----------
@@ -84,8 +84,8 @@ public class RpgCharacterService {
 
     // ------------ Ajout de points dans les compétences à la création du perso -------------------- 
     @Transactional
-    public RpgCharacterDetail investInSkill(UUID characterID, SkillInvestRequest request) {
-        RpgCharacter character = getCharacterOrThrow(characterID);
+    public RpgCharacterDetail investInSkill(UUID characterID, UUID playerID, SkillInvestRequest request) {
+        RpgCharacter character = getCharacterOrThrow(characterID, playerID);
         Skill skill = skillRepository.findById(request.skillID())
                 .orElseThrow(() -> notFound("Compétence introuvable"));
 
@@ -95,8 +95,8 @@ public class RpgCharacterService {
 
     // ------------ Ajout des traits au personnage à la création du perso ------------------
     @Transactional 
-    public RpgCharacterDetail addTrait(UUID characterID, TraitAddRequest request) {
-        RpgCharacter character = getCharacterOrThrow(characterID);
+    public RpgCharacterDetail addTrait(UUID characterID, UUID playerID, TraitAddRequest request) {
+        RpgCharacter character = getCharacterOrThrow(characterID, playerID);
         Trait trait = traitRepository.findById(request.traitID())
                 .orElseThrow(() -> notFound("Trait introuvable"));
 
@@ -109,8 +109,8 @@ public class RpgCharacterService {
 
     // ----------- Ajout des talents du personnage -------------
     @Transactional 
-    public RpgCharacterDetail setTalentLevel(UUID characterID, TalentLevelRequest request) {
-        RpgCharacter character = getCharacterOrThrow(characterID);
+    public RpgCharacterDetail setTalentLevel(UUID characterID, UUID playerID, TalentLevelRequest request) {
+        RpgCharacter character = getCharacterOrThrow(characterID, playerID);
         Talent talent = talentRepository.findById(request.talentID())
                 .orElseThrow(() -> notFound("Talent introuvable"));
         
@@ -121,30 +121,30 @@ public class RpgCharacterService {
 
     // ------------ Suppression du personnage (pour le moment supprime vraiment, voir pour mettre des Deleted=1) ---------- 
     @Transactional 
-    public void delete(UUID characterID) {
-        characterRepository.delete(getCharacterOrThrow(characterID));
+    public void delete(UUID characterID, UUID playerID) {
+        characterRepository.delete(getCharacterOrThrow(characterID, playerID));
     }
 
     // ----------- Suppression d'un trait ---------
     @Transactional
-    public RpgCharacterDetail removeTrait(UUID characterID, Long traitID) {
-        RpgCharacter character = getCharacterOrThrow(characterID);
+    public RpgCharacterDetail removeTrait(UUID characterID, UUID playerID, Long traitID) {
+        RpgCharacter character = getCharacterOrThrow(characterID, playerID);
         character.removeTrait(traitID);
         return toDetail(character);
     }
 
     // ---------- Suppression d'un talent -----------
     @Transactional 
-    public RpgCharacterDetail removeTalent(UUID characterID, Long talentID) {
-        RpgCharacter character = getCharacterOrThrow(characterID);
+    public RpgCharacterDetail removeTalent(UUID characterID, UUID playerID, Long talentID) {
+        RpgCharacter character = getCharacterOrThrow(characterID, playerID);
         character.removeTalent(talentID);
         return toDetail(character);
     }
 
     // ------------- Gestion de l'inventaire -----------
     @Transactional 
-    public RpgCharacterDetail addItem(UUID characterID, ItemQuantityRequest request) {
-        RpgCharacter character = getCharacterOrThrow(characterID);
+    public RpgCharacterDetail addItem(UUID characterID, UUID playerID, ItemQuantityRequest request) {
+        RpgCharacter character = getCharacterOrThrow(characterID, playerID);
         Item item = itemRepository.findById(request.itemID())
                 .orElseThrow(() -> notFound("Objet introuvable"));
 
@@ -153,8 +153,8 @@ public class RpgCharacterService {
     }
 
     @Transactional
-    public RpgCharacterDetail removeItem(UUID characterID, Long itemID, int quantity) {
-        RpgCharacter character = getCharacterOrThrow(characterID);
+    public RpgCharacterDetail removeItem(UUID characterID, UUID playerID, Long itemID, int quantity) {
+        RpgCharacter character = getCharacterOrThrow(characterID, playerID);
         if(!character.removeItem(itemID, quantity)) {
             throw notFound("Le personnage ne possède pas cet objet");
         }
@@ -162,76 +162,76 @@ public class RpgCharacterService {
     }
 
     @Transactional
-    public RpgCharacterDetail equip(UUID characterID, Long itemID, Long replaceItemID) {
-        RpgCharacter character = getCharacterOrThrow(characterID);
+    public RpgCharacterDetail equip(UUID characterID, UUID playerID, Long itemID, Long replaceItemID) {
+        RpgCharacter character = getCharacterOrThrow(characterID, playerID);
         character.equip(itemID, replaceItemID);
         return toDetail(character);
     }
 
     @Transactional
-    public RpgCharacterDetail unequip(UUID characterID, Long itemID) {
-        RpgCharacter character = getCharacterOrThrow(characterID);
+    public RpgCharacterDetail unequip(UUID characterID, UUID playerID, Long itemID) {
+        RpgCharacter character = getCharacterOrThrow(characterID, playerID);
         character.unequip(itemID);
         return toDetail(character);
     }
 
     @Transactional
-    public RpgCharacterDetail useConsumable(UUID id, Long itemID) {
-        return modify(id, c -> c.useConsumable(itemID));
+    public RpgCharacterDetail useConsumable(UUID id, UUID playerID, Long itemID) {
+        return modify(id, playerID, c -> c.useConsumable(itemID));
     }
 
     // ----------- Actions sur le personnage (dégâts, soins, fatigue, repos, xp, changement de renommée, etc) -------
     @Transactional
-    public RpgCharacterDetail takeDamage(UUID id, int amount) {
-        return modify(id, c -> c.takeDamage(amount));
+    public RpgCharacterDetail takeDamage(UUID id, UUID playerID, int amount) {
+        return modify(id, playerID, c -> c.takeDamage(amount));
     }
 
     @Transactional
-    public RpgCharacterDetail heal(UUID id, int amount) {
-        return modify(id, c -> c.heal(amount));
+    public RpgCharacterDetail heal(UUID id, UUID playerID, int amount) {
+        return modify(id, playerID, c -> c.heal(amount));
     }
 
     @Transactional 
-    public RpgCharacterDetail fullHeal(UUID id) {
-        return modify(id, c -> c.restoreFullHealth());
+    public RpgCharacterDetail fullHeal(UUID id, UUID playerID) {
+        return modify(id, playerID, c -> c.restoreFullHealth());
     }
 
     @Transactional
-    public RpgCharacterDetail exhaust(UUID id, int amount) {
-        return modify(id, c -> c.exhaust(amount));
+    public RpgCharacterDetail exhaust(UUID id, UUID playerID, int amount) {
+        return modify(id, playerID, c -> c.exhaust(amount));
     }
 
     @Transactional
-    public RpgCharacterDetail rest(UUID id, int amount) {
-        return modify(id, c -> c.rest(amount));
+    public RpgCharacterDetail rest(UUID id, UUID playerID, int amount) {
+        return modify(id, playerID, c -> c.rest(amount));
     }
 
     @Transactional 
-    public RpgCharacterDetail fullRest(UUID id) {
-        return modify(id, c -> c.restoreFullExhaust());
+    public RpgCharacterDetail fullRest(UUID id, UUID playerID) {
+        return modify(id, playerID, c -> c.restoreFullExhaust());
     }
 
     @Transactional
-    public RpgCharacterDetail gainXp(UUID id, int amount) {
-        return modify(id, c -> c.gainXp(amount));
+    public RpgCharacterDetail gainXp(UUID id, UUID playerID, int amount) {
+        return modify(id, playerID, c -> c.gainXp(amount));
     }
 
     @Transactional
-    public RpgCharacterDetail changeRenown(UUID id, Long renownID) {
+    public RpgCharacterDetail changeRenown(UUID id, UUID playerID, Long renownID) {
         Renown renown = renownRepository.findById(renownID)
                 .orElseThrow(() -> notFound("Renommée introuvable"));
-        return modify(id, c -> c.changeRenown(renown));
+        return modify(id, playerID, c -> c.changeRenown(renown));
     }
 
     @Transactional
-    public RpgCharacterDetail updateIdentity(UUID id, IdentityUpdateRequest request) {
-        return modify(id, c -> c.updateIdentity(request.name(), request.height(), request.profession()));
+    public RpgCharacterDetail updateIdentity(UUID id, UUID playerID, IdentityUpdateRequest request) {
+        return modify(id, playerID, c -> c.updateIdentity(request.name(), request.height(), request.profession()));
     }
 
     // ------------- Méthodes internes ----------
 
-    private RpgCharacter getCharacterOrThrow(UUID characterID) {
-        return characterRepository.findById(characterID)
+    private RpgCharacter getCharacterOrThrow(UUID characterID, UUID playerID) {
+        return characterRepository.findByCharacterIDAndPlayerPlayerID(characterID, playerID)
                 .orElseThrow(() -> notFound("Personnage introuvable"));
     }
 
@@ -257,8 +257,8 @@ public class RpgCharacterService {
                 c.getRenown().getName(), c.getCurrentLife(), c.getLifeMax());
     }
 
-    private RpgCharacterDetail modify(UUID characterID, Consumer<RpgCharacter> action){
-        RpgCharacter character = getCharacterOrThrow(characterID);
+    private RpgCharacterDetail modify(UUID characterID, UUID playerID, Consumer<RpgCharacter> action){
+        RpgCharacter character = getCharacterOrThrow(characterID, playerID);
         action.accept(character);
         return toDetail(character);
     }
