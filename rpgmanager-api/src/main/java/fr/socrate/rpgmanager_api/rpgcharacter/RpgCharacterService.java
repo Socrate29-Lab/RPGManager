@@ -7,7 +7,6 @@ import fr.socrate.rpgmanager_api.reference.entity.*;
 import fr.socrate.rpgmanager_api.reference.repository.*;
 import fr.socrate.rpgmanager_api.rpgcharacter.dto.*;
 
-import org.hibernate.Hibernate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -204,17 +203,6 @@ public class RpgCharacterService {
                 c.getRenown().getName(), c.getCurrentLife(), c.getLifeMax());
     }
 
-    private String itemTypeOf(Item item) {
-        return switch(Hibernate.unproxy(item)) {
-            case Weapon w -> "WEAPON";
-            case Armor a -> "ARMOR";
-            case Accessory a -> "ACCESSORY";
-            case Consumable c -> "CONSUMABLE";
-            case Ammunition a -> "AMMUNITION";
-            default -> "MISC";
-        };
-    }
-
     private RpgCharacterDetail toDetail(RpgCharacter c) {
         List<CharacteristicScore> characteristics = c.getCharacteristics().stream()
                 .map(cc -> new CharacteristicScore(
@@ -251,7 +239,7 @@ public class RpgCharacterService {
                     .map(ci -> new InventoryItem(
                             ci.getItem().getItemID(),
                             ci.getItem().getName(),
-                            itemTypeOf(ci.getItem()),
+                            ItemType.of(ci.getItem()).name(),
                             ci.getQuantity(),
                             ci.getEquippedQuantity()))
                     .toList();

@@ -1,5 +1,6 @@
 package fr.socrate.rpgmanager_api.item;
 
+import java.util.Optional;
 import jakarta.persistence.*;
 
 @Entity 
@@ -22,10 +23,10 @@ public class Weapon extends Equipment {
 
     protected Weapon() { }
 
-    public Weapon(String name, String decription, int cost, EquipmentSlot slot, int damage, String damage_type, String weaponRange, AmmoType ammoType){
-        super(name, decription, cost, slot);
+    public Weapon(String name, String description, int cost, EquipmentSlot slot, int damage, String damageType, String weaponRange, AmmoType ammoType){
+        super(name, description, cost, slot);
         this.damage = damage;
-        this.damageType = damage_type;
+        this.damageType = damageType;
         this.weaponRange = weaponRange;
         this.ammoType = ammoType;
     }
@@ -33,5 +34,5 @@ public class Weapon extends Equipment {
     public int getDamage() { return this.damage; }
     public String getDamageType() { return  this.damageType; }
     public String getWeaponRange() { return this.weaponRange; }
-    public AmmoType getAmmoType() { return this.ammoType; }
+    public Optional<AmmoType> getAmmoType() { return Optional.ofNullable(this.ammoType); }
 }

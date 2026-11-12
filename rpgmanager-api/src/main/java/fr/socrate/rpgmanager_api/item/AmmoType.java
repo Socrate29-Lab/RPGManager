@@ -18,4 +18,7 @@ public class AmmoType {
     public AmmoType(String name) {
         this.name = name;
     }
+
+    public Long getAmmoTypeID() { return this.ammoTypeID; }
+    public String getName() { return this.name; }
 }
