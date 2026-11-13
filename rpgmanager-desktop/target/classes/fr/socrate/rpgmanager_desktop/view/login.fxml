@@ -8,6 +8,6 @@
     <Label text="Connexion" style="-fx-font-size: 18;"/>
     <TextField fx:id="loginField" promptText="Login"/>
     <PasswordField fx:id="passwordField" promptText="Mot de passe"/>
-    <Button text="Se connecter" onAction="#onLogin"/>
+    <Button fx:id="loginButton" text="Se connecter" onAction="#onLogin"/>
     <Label fx:id="errorLabel" style="-fx-text-fill: red;"/>
 </VBox>

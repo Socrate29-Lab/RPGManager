@@ -1,6 +1,10 @@
 package fr.socrate.rpgmanager_desktop.controller;
 
+import fr.socrate.rpgmanager_desktop.SceneManager;
+import fr.socrate.rpgmanager_desktop.service.AuthService;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -9,10 +13,28 @@ public class LoginController {
     
     @FXML private TextField loginField;
     @FXML private PasswordField passwordField;
+    @FXML private Button loginButton;
     @FXML private Label errorLabel;
 
     @FXML 
     private void onLogin() {
-        errorLabel.setText("Connexion de " + loginField.getText() + "...");
+        errorLabel.setText("");
+        loginButton.setDisable(true);
+
+        Task<Void> task = new Task <>() {
+            @Override 
+            protected Void call() {
+                AuthService.login(loginField.getText(), passwordField.getText());
+                return null;
+            }
+        };
+
+        task.setOnSucceeded(e -> SceneManager.show("characters.fxml"));
+        task.setOnFailed(e -> {
+            errorLabel.setText(task.getException().getMessage());
+            loginButton.setDisable(false);
+        });
+
+        new Thread(task).start();
     }
 }
