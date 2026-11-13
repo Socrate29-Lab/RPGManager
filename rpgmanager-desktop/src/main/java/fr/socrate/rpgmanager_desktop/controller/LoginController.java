@@ -1,4 +1,4 @@
-package fr.socrate.rpgmanager_dekstop.controller;
+package fr.socrate.rpgmanager_desktop.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;

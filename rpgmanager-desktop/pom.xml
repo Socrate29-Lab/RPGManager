@@ -13,7 +13,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <javafx.version>27</javafx.version>
     </properties>
-
+    
     <dependencies>
         <dependency>
             <groupId>org.openjfx</groupId>

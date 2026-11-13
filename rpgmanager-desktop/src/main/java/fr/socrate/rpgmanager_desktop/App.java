@@ -1,4 +1,4 @@
-package fr.socrate.rpgmanager_dekstop;
+package fr.socrate.rpgmanager_desktop;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
