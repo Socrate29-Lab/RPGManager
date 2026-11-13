@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="fr.socrate.rpgmanager_desktop.controller.LoginController"
+      spacing="10" alignment="CENTER" style="-fx-padding: 20;">
+    <Label text="Connexion" style="-fx-font-size: 18;"/>
+    <TextField fx:id="loginField" promptText="Login"/>
+    <PasswordField fx:id="passwordField" promptText="Mot de passe"/>
+    <Button text="Se connecter" onAction="#onLogin"/>
+    <Label fx:id="errorLabel" style="-fx-text-fill: red;"/>
+</VBox>
