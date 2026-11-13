@@ -50,12 +50,13 @@ public class ApiClient {
         return builder;
     }
 
-    //Sert à envoyer la requête, lit le Json reçu si réponse
+    //Utilise execute, convertit la réponse en objet Java
     private static <T> T send(HttpRequest request, Class<T> responseType) {
         String body = execute(request);
         return body.isEmpty() ? null : json.readValue(body, responseType);
     }
 
+    //Sert à envoyer la requête, lit le Json reçu si réponse
     private static String execute(HttpRequest request) {
         try {
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
@@ -77,6 +78,7 @@ public class ApiClient {
             JsonNode node = json.readTree(response.body());
             if (node.hasNonNull("detail")) return node.get("detail").asString();
         }catch (Exception ignored) { }
+        if(response.statusCode() == 401) return "Session expirée, veuillez vous reconnecter";
         return "Erreur " + response.statusCode();
     }
 }

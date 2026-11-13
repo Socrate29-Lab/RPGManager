@@ -29,7 +29,7 @@ public class LoginController {
             }
         };
 
-        task.setOnSucceeded(e -> SceneManager.show("characters.fxml"));
+        task.setOnSucceeded(e -> SceneManager.show("home.fxml"));
         task.setOnFailed(e -> {
             errorLabel.setText(task.getException().getMessage());
             loginButton.setDisable(false);
