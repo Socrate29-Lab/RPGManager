@@ -9,7 +9,7 @@ public record RpgCharacterCreateRequest(
         @NotBlank @Size(max = 100) String name,
         @NotBlank String height,
         @NotBlank String profession,
-        @PositiveOrZero int luck,
+        @Min(0) @Max(1) int luck,
         @NotNull Long renownID,
         @NotNull @Size(min = 8, max = 8) @Valid List<CharacteristicInput> characteristics
 ) {

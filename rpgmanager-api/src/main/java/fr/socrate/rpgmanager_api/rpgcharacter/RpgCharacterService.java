@@ -217,6 +217,16 @@ public class RpgCharacterService {
         return modify(id, user, c -> c.restoreFullExhaust());
     }
 
+    @Transactional 
+    public RpgCharacterDetail useLuck(UUID id, CurrentUser user) {
+        return modify(id, user, RpgCharacter::useLuck);
+    }
+    
+    @Transactional 
+    public RpgCharacterDetail restoreLuck(UUID id, CurrentUser user) {
+        return modify(id, user, RpgCharacter::restoreLuck);
+    }
+
     @Transactional
     public RpgCharacterDetail gainXp(UUID id, CurrentUser user, int amount) {
         return modify(id, user, c -> c.gainXp(amount));

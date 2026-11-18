@@ -93,6 +93,11 @@ public class RpgCharacterController {
         return characterService.rest(id, currentUser(jwt), request.amount());
     }
 
+    @PostMapping("/characters/{id}/luck/use")
+    public RpgCharacterDetail useLuck(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        return characterService.useLuck(id, currentUser(jwt));
+    }
+
     @PostMapping("/characters/{id}/xp")
     public RpgCharacterDetail gainXp(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody AmountRequest request) {
         return characterService.gainXp(id, currentUser(jwt), request.amount());
@@ -127,7 +132,12 @@ public class RpgCharacterController {
     @PutMapping("/characters/{id}/full-rest")
     public RpgCharacterDetail fullRest(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
         return characterService.fullRest(id, currentUser(jwt));
-}
+    }
+
+    @PutMapping("/characters/{id}/luck/restore")
+    public RpgCharacterDetail restoreLucl(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        return characterService.restoreLuck(id, currentUser(jwt));
+    }
 
     //Chemins DELETE
     @DeleteMapping("/characters/{id}")

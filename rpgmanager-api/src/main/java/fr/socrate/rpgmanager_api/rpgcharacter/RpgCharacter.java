@@ -149,6 +149,15 @@ public class RpgCharacter {
         this.currentLife = Math.min(getLifeMax(), currentLife + amount);
     }
 
+    public void useLuck() {
+        if (luck == 0) throw new IllegalStateException("Le personnage n'a plus de chance à dépenser");
+        this.luck = 0;
+    }
+
+    public void restoreLuck() {
+        this.luck = 1;
+    }
+
     public void gainXp(int amount) {
         if (amount < 0) throw new IllegalArgumentException("XP négative");
         this.xp += amount;
