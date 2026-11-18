@@ -1,9 +1,7 @@
 package fr.socrate.rpgmanager_desktop.controller;
 
-import fr.socrate.rpgmanager_desktop.model.ItemSummary;
-import fr.socrate.rpgmanager_desktop.model.RpgCharacterSummary;
-import fr.socrate.rpgmanager_desktop.model.TalentSummary;
-import fr.socrate.rpgmanager_desktop.model.TraitSummary;
+import fr.socrate.rpgmanager_desktop.App;
+import fr.socrate.rpgmanager_desktop.model.*;
 import fr.socrate.rpgmanager_desktop.service.ApiClient;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -13,9 +11,13 @@ import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Stage;
 import tools.jackson.core.type.TypeReference;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
@@ -31,6 +33,7 @@ public class HomeController {
     @FXML private TableColumn<RpgCharacterSummary, String> characterNameColumn;
     @FXML private TableColumn<RpgCharacterSummary, String> characterProfessionColumn;
     @FXML private TableColumn<RpgCharacterSummary, String> characterRenownColumn;
+    private final ObservableList<RpgCharacterSummary> characters = FXCollections.observableArrayList();
 
     //Onglet Objets
     @FXML private TextField itemSearch;
@@ -40,6 +43,7 @@ public class HomeController {
     @FXML private TableColumn<ItemSummary, String> itemNameColumn;
     @FXML private TableColumn<ItemSummary, Number> itemCostColumn;
     @FXML private TableColumn<ItemSummary, String> itemDescriptionColumn;
+    private final ObservableList<ItemSummary> items = FXCollections.observableArrayList();
 
     //Onglet Talents
     @FXML private TextField talentSearch;
@@ -47,6 +51,7 @@ public class HomeController {
     @FXML private TableView<TalentSummary> talentTable;
     @FXML private TableColumn<TalentSummary, String> talentNameColumn;
     @FXML private TableColumn<TalentSummary, String> talentDescriptionColumn;
+    private final ObservableList<TalentSummary> talents = FXCollections.observableArrayList();
 
     //Onglet Traits
     @FXML private TextField traitSearch;
@@ -57,11 +62,23 @@ public class HomeController {
     @FXML private TableColumn<TraitSummary, String> traitModulationColumn;
     @FXML private TableColumn<TraitSummary, Number> traitCostColumn;
     @FXML private TableColumn<TraitSummary, String> traitDescriptionColumn;
-
-    private final ObservableList<RpgCharacterSummary> characters = FXCollections.observableArrayList();
-    private final ObservableList<ItemSummary> items = FXCollections.observableArrayList();
-    private final ObservableList<TalentSummary> talents = FXCollections.observableArrayList();
     private final ObservableList<TraitSummary> traits = FXCollections.observableArrayList();
+
+    //onglet Compétences
+    @FXML TextField skillSearch;
+    @FXML private Button skillDetailButton;
+    @FXML private TableView<SkillSummary> skillTable;
+    @FXML private TableColumn<SkillSummary, String> skillNameColumn;
+    @FXML private TableColumn<SkillSummary, String> skillDescriptionColumn;
+    private final ObservableList<SkillSummary> skills = FXCollections.observableArrayList();
+
+    //onglet Joueurs
+    @FXML private TextField playerSearch;
+    @FXML private Button playerDetailButton;
+    @FXML private TableView<PlayerSummary> playerTable;
+    @FXML private TableColumn<PlayerSummary, String> playerRoleColumn;
+    @FXML private TableColumn<PlayerSummary, String> playerLoginColumn;
+    private final ObservableList<PlayerSummary> players = FXCollections.observableArrayList();
 
     @FXML
     private void initialize() {
@@ -78,7 +95,7 @@ public class HomeController {
                     || c.playerLogin().toLowerCase().contains(q),
                 this::openCharacter);
 
-        load("/api/me/characters", new TypeReference<List<RpgCharacterSummary>>() {}, characters);
+        load("/api/admin/characters", new TypeReference<List<RpgCharacterSummary>>() {}, characters);
 
         // ---------- Objets ----------
         textColumn(itemCategoryColumn, ItemSummary::itemType);
@@ -106,6 +123,7 @@ public class HomeController {
 
         load("/api/talents", new TypeReference<List<TalentSummary>>() {}, talents);
 
+        // ---------- Traits ----------
         textColumn(traitTypeColumn, TraitSummary::traitType);
         textColumn(traitNameColumn, TraitSummary::name);
         textColumn(traitModulationColumn, TraitSummary::modulation);
@@ -122,7 +140,27 @@ public class HomeController {
 
         load("/api/traits", new TypeReference<List<TraitSummary>>() {}, traits);
 
-        // ---------- Traits, Compétences : même modèle ----------
+        // ---------- Compétences ----------
+        textColumn(skillNameColumn, SkillSummary::name);
+        textColumn(skillDescriptionColumn, SkillSummary::description);
+
+        setupTable(skillTable, skillSearch, skillDetailButton, skills,
+            (s, q) -> s.name().toLowerCase().contains(q)
+                || s.description().toLowerCase().contains(q),
+                this::openSkill);
+        
+        load("/api/skills", new TypeReference<List<SkillSummary>>() {}, skills);
+
+        // ---------- Joueurs ----------
+        textColumn(playerRoleColumn, PlayerSummary::role);
+        textColumn(playerLoginColumn, PlayerSummary::login);
+
+        setupTable(playerTable, playerSearch, playerDetailButton, players,
+                (p, q) -> p.login().toLowerCase().contains(q)
+                    || p.role().toLowerCase().contains(q),
+                this::openPlayer);
+
+        load("/api/admin/players", new TypeReference<List<PlayerSummary>>() {}, players);
     }
 
     private <T> void textColumn(TableColumn<T, String> column, Function<T, String> getter) {
@@ -183,32 +221,54 @@ public class HomeController {
         });
     }
 
+    //Ce qui se passe quand on clique sur "voir détails" ou double-clique une ligne
     @FXML
     private void onCharacterDetail() {
         openCharacter(characterTable.getSelectionModel().getSelectedItem());
     }
 
     @FXML 
-    private void onItemDetail() 
-    {
+    private void onItemDetail() {
         openItem(itemTable.getSelectionModel().getSelectedItem());
     }
 
     @FXML 
-    private void onTalentDetail() 
-    {
+    private void onTalentDetail() {
         openTalent(talentTable.getSelectionModel().getSelectedItem());
     }
 
     @FXML 
-    private void onTraitDetail() 
-    {
+    private void onTraitDetail() {
         openTrait(traitTable.getSelectionModel().getSelectedItem());
     }
 
+    @FXML 
+    private void onSkillDetail() {
+        openSkill(skillTable.getSelectionModel().getSelectedItem());
+    }
+
+    @FXML
+    private void onPlayerDetail() {
+        openPlayer(playerTable.getSelectionModel().getSelectedItem());
+    }
+
+    //Fonction appelée par le double-click ou bouton
     private void openCharacter(RpgCharacterSummary character) {
-        // Prochaine étape : ouvrir la fiche du personnage
-        System.out.println("Ouvrir " + character.characterID());
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("view/character-detail.fxml"));
+            Stage stage = new Stage();
+            stage.setScene(new Scene(loader.load()));
+            stage.setTitle(character.name());
+
+            CharacterDetailController controller = loader.getController();
+            controller.setCharacter(character.characterID());
+
+            stage.setOnHidden(e -> load("/api/admin/characters",
+                    new TypeReference<List<RpgCharacterSummary>>() {}, characters));
+            stage.show();
+        } catch (IOException e) {
+            new Alert(Alert.AlertType.ERROR, "Impossible d'ouvrir la fiche").showAndWait();
+        }
     }
 
     private void openItem(ItemSummary item) {
@@ -223,8 +283,13 @@ public class HomeController {
         System.out.println("Ouvrir " + trait.traitID());
     }
 
-    @FXML 
-    private void onSkillDetail() { }
+    private void openSkill(SkillSummary skill) {
+        System.out.println("Ouvrir " + skill.skillID());
+    }
+
+    private void openPlayer(PlayerSummary player) {
+        System.out.println("Ouvri " + player.playerID());
+    }
 
     @FXML private void onLogout() { /* à venir */ }
     @FXML private void onQuit() { javafx.application.Platform.exit(); }

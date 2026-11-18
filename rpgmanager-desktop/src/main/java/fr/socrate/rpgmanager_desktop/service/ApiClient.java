@@ -32,12 +32,30 @@ public class ApiClient {
         return json.readValue(body, responseType);
     }
     
-    //Requête générique pour POST
+    //Requête générique pour POST -- avec corps
     public static <T> T post(String path, Object requestBody, Class <T> responseType) {
         HttpRequest request = builder(path)
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(requestBody)))
                 .build();
         return send(request, responseType);
+    }
+
+    //Requête générique pour POST -- sans corps (notamment pour la chance)
+    public static <T> T post(String path, Class<T> responseType) {
+        return send(builder(path).POST(HttpRequest.BodyPublishers.noBody()).build(), responseType);
+    }
+
+    //Requête générique pour PUT --> Corps facultatif pour certaines fonctions comme FullHeal par exemple
+    public static <T> T put(String path, Object requestBody, Class<T> responseType) {
+        HttpRequest.BodyPublisher body = requestBody == null
+                ? HttpRequest.BodyPublishers.noBody()
+                : HttpRequest.BodyPublishers.ofString(json.writeValueAsString(requestBody));
+        return send(builder(path).PUT(body).build(), responseType);
+    }
+
+    //Requête générique pour DELETE
+    public static <T> T delete(String path, Class<T> responseType) {
+        return send(builder(path).DELETE().build(), responseType);
     }
 
     //Le builder de la requête : Récupère URL de base + chemin, vérifie que le token de session est valide

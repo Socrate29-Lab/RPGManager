@@ -130,8 +130,25 @@
             </VBox>
         </Tab>
 
-        <Tab fx:id="playersTab" text="Joueurs">
-            <!-- même structure ; onglet retiré pour les non-admins -->
+        <Tab text="Joueurs">
+            <VBox spacing="8">
+                <padding><Insets top="8" right="8" bottom="8" left="8"/></padding>
+
+                <HBox spacing="8">
+                    <TextField fx:id="playerSearch" promptText="Rechercher…" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="playerDetailButton" text="Voir détail"/>
+                </HBox>
+
+                <TableView fx:id="playerTable" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="playerRoleColumn" text="Rôle"/>
+                        <TableColumn fx:id="playerLoginColumn" text="Pseudo"/>
+                    </columns>
+                </TableView>
+            </VBox>
         </Tab>
     </TabPane>
 </VBox>
