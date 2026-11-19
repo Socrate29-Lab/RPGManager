@@ -267,7 +267,8 @@ public class HomeController {
                     new TypeReference<List<RpgCharacterSummary>>() {}, characters));
             stage.show();
         } catch (IOException e) {
-            new Alert(Alert.AlertType.ERROR, "Impossible d'ouvrir la fiche").showAndWait();
+            e.printStackTrace();
+            new Alert(Alert.AlertType.ERROR, "Impossible d'ouvrir la fiche : " + e.getMessage()).showAndWait();
         }
     }
 

@@ -17,5 +17,8 @@ public record RpgCharacterDetail (
     public record SkillScore(Long skillID, String name, int investedPoints, int total) { }
     public record TalentLevel(Long talentID, String name, int level) { }
     public record CharacterTrait(Long traitID, String name, String traitType, int cost, String modulation) { }
-    public record InventoryItem(Long itemID, String name, String itemType, int quantity, int equippedQuantity, int remainingUses) { }
+    public record InventoryItem(Long itemID, String name, String itemType, int quantity, 
+        int equippedQuantity, int remainingUses, int usesPerUnit) {
+             @Override public String toString() { return name; } 
+            }
 }

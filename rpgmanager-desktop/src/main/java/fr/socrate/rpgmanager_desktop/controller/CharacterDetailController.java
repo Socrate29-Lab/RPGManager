@@ -143,7 +143,7 @@ public class CharacterDetailController {
 
     private void updateInventoryButtons(InventoryItem item) {
         boolean none = item == null;
-        boolean equipment = !none & EQUIPMENT_TYPES.contains(item.itemType());
+        boolean equipment = !none && EQUIPMENT_TYPES.contains(item.itemType());
 
         removeItemButton.setDisable(none);
         equipButton.setDisable(!equipment || item.equippedQuantity() >= item.quantity());
@@ -192,7 +192,7 @@ public class CharacterDetailController {
         InventoryItem item = selectedItem();
         TextInputDialog dialog = new TextInputDialog("1");
         dialog.setTitle("Retirer");
-        dialog.setHeaderText("Combien de '" + item.name() + "' retirer ? (" + item.quantity() + "possédés actuellement)");
+        dialog.setHeaderText("Combien de '" + item.name() + "' retirer ? (" + item.quantity() + " possédés actuellement)");
         
         dialog.showAndWait().flatMap(this::parsePositive).ifPresent(quantity -> 
             call(() -> ApiClient.delete(inventoryPath(item.itemID()) + "?quantity=" + quantity, RpgCharacterDetail.class)));
@@ -223,7 +223,7 @@ public class CharacterDetailController {
         
         ChoiceDialog<InventoryItem> dialog = new ChoiceDialog<>(equipped.isEmpty() ? null : equipped.get(0), equipped);
         dialog.setTitle("Remplacer un équipement");
-        dialog.setHeaderText("Quel objet '" + newItem.name() + "' doit-til remplacer ?");
+        dialog.setHeaderText("Quel objet '" + newItem.name() + "' doit-t-il remplacer ?");
         return dialog.showAndWait();
     }
 
@@ -233,7 +233,7 @@ public class CharacterDetailController {
     }
 
     @FXML
-    private void OnUseItem() {
+    private void onUseItem() {
         call(() -> ApiClient.post(inventoryPath(selectedItem().itemID()) + "/use", RpgCharacterDetail.class));
     }
 
@@ -258,14 +258,7 @@ public class CharacterDetailController {
         TextInputDialog dialog = new TextInputDialog();
         dialog.setTitle("Montant");
         dialog.setHeaderText(question);
-        return dialog.showAndWait().flatMap(text -> {
-            try {
-                int value = Integer.parseInt(text.trim());
-                return value > 0 ? Optional.of(value) : Optional.empty();
-            } catch (NumberFormatException e) {
-                return Optional.empty();
-            }
-        });
+        return dialog.showAndWait().flatMap(this::parsePositive);
     }
 
     private void call(Supplier<RpgCharacterDetail> request) {
