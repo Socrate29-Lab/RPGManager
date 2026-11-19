@@ -262,6 +262,13 @@ public class RpgCharacterService {
         if(ids.size() != request.characteristics().size()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Caractéristique en double");
         }
+        int total = request.characteristics().stream()
+                .mapToInt(RpgCharacterCreateRequest.CharacteristicInput::score)
+                .sum();
+        if(total != CharacterRules.CHARACTERISTIC_TOTAL) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "Les caractéristiques doivent totaliser " + CharacterRules.CHARACTERISTIC_TOTAL + " points (actuellement" + total + ")");
+        }
 
         List<Characteristic> found = characteristicRepository.findAllById(ids);
         if (found.size() != ids.size()) {
@@ -331,8 +338,8 @@ public class RpgCharacterService {
 
         return new RpgCharacterDetail(c.getCharacterID(), c.getName(), c.getHeight(),
                 c.getProfession(), c.getLifeMax(), c.getCurrentLife(),
-                c.getExhaustMax(), c.getCurrentExhaust(), c.getXp(), c.getLuck(),
-                c.getRenown().getRenownID(), c.getRenown().getName(),
+                c.getExhaustMax(), c.getCurrentExhaust(), c.getXp(), c.getTotalXp(), c.getLuck(),
+                c.getRenown().getRenownID(), c.getRenown().getName(), c.getStatus(), c.getSkillPointsRemaining(), c.getTalentPointsRemaining(),
                 characteristics,
                 skills,
                 talents,

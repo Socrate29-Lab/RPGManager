@@ -22,13 +22,18 @@ public class CharTrait {
     @JoinColumn (name = "traitID")
     private Trait trait;
 
+    @Column(nullable = false)
+    private boolean acquiredAtCreation = true;
+
     protected CharTrait() { }
 
-    public CharTrait(RpgCharacter character, Trait trait){
+    public CharTrait(RpgCharacter character, Trait trait, boolean acquiredAtCreation){
         this.character = character;
         this.trait = trait;
+        this.acquiredAtCreation = acquiredAtCreation;
     }
 
     public RpgCharacter getCharacter() { return character; }
     public Trait getTrait() { return trait; }
+    public boolean isAcquiredAtCreation() { return acquiredAtCreation; }
 }

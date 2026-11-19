@@ -12,6 +12,7 @@ import fr.socrate.rpgmanager_api.item.Equipment;
 import fr.socrate.rpgmanager_api.item.EquipmentSlot;
 import fr.socrate.rpgmanager_api.item.Item;
 import fr.socrate.rpgmanager_api.player.Player;
+import fr.socrate.rpgmanager_api.reference.TraitType;
 import fr.socrate.rpgmanager_api.reference.entity.*;
 import jakarta.persistence.*;
 
@@ -44,8 +45,15 @@ public class RpgCharacter {
     @Column (nullable = false)
     private int xp;
 
+    @Column (nullable = false)
+    private int totalXp = 0;
+
     @Column(nullable = false)
     private int luck;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private CharacterStatus status = CharacterStatus.CREATION;
 
     //Clé étrangère vers Player
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -77,10 +85,6 @@ public class RpgCharacter {
     @OneToMany(mappedBy = "character", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CharInventory> inventory = new ArrayList<>();
     
-    private static final Long VIGUEUR_ID = 3L;
-    private static final int LIFE_PER_VIGUEUR = 3;
-    private static final int DEFAULT_EXHAUST_MAX = 20;
-    
     protected RpgCharacter() { }
 
     public RpgCharacter(Player player, String name) {
@@ -94,8 +98,8 @@ public class RpgCharacter {
         this.name = name;
         this.height = height;
         this.profession = profession;
-        this.exhaustMax = DEFAULT_EXHAUST_MAX;
-        this.currentExhaust = DEFAULT_EXHAUST_MAX;
+        this.exhaustMax = CharacterRules.DEFAULT_EXHAUST_MAX;
+        this.currentExhaust = CharacterRules.DEFAULT_EXHAUST_MAX;
         this.luck = luck;
         this.xp = 0;
     }
@@ -115,7 +119,9 @@ public class RpgCharacter {
     public int getCurrentExhaust() {return this.currentExhaust; }
     public Renown getRenown() { return this.renown; }
     public int getXp() { return this.xp; }
+    public int getTotalXp() { return this.totalXp; }
     public int getLuck() { return this.luck; }
+    public CharacterStatus getStatus() { return status; }
     public List<CharCharacteristic> getCharacteristics() { return this.characteristics; }
     public List<CharSkill> getSkills() { return List.copyOf(skills); }
     public List<CharTrait> getTraits() { return List.copyOf(traits); }
@@ -124,7 +130,7 @@ public class RpgCharacter {
 
     //Méthodes --> les avoir ici permet de garantir des règles directement avec l'entité
     public int getLifeMax() {
-        return getCharacteristicScore(VIGUEUR_ID)*LIFE_PER_VIGUEUR;
+        return getCharacteristicScore(CharacterRules.VIGUEUR_ID)*CharacterRules.LIFE_PER_VIGUEUR;
     }
 
     public int getCharacteristicScore(Long characID){
@@ -161,6 +167,7 @@ public class RpgCharacter {
     public void gainXp(int amount) {
         if (amount < 0) throw new IllegalArgumentException("XP négative");
         this.xp += amount;
+        this.totalXp += amount;
     }
 
     public void exhaust(int amount) {
@@ -233,7 +240,7 @@ public class RpgCharacter {
     //Pour ajouter un trait
     public void addTrait(Trait trait) {
         if (hasTrait(trait)) throw new IllegalStateException("Trait déjà possédé");
-        traits.add(new CharTrait(this, trait));
+        traits.add(new CharTrait(this, trait, status == CharacterStatus.CREATION));
     }
 
     //Pour retirer un trait
@@ -372,5 +379,26 @@ public class RpgCharacter {
 
     private EquipmentSlot slotOf(CharInventory ci) {
         return ((Equipment) Hibernate.unproxy(ci.getItem())).getSlot();
+    }
+
+    // ---- Calculs pour la création du perso ----
+    public int getSkillPointsRemaining() {
+        int budget = (getCharacteristicScore(CharacterRules.INTELLIGENCE_ID) 
+                + getCharacteristicScore(CharacterRules.VOLONTE_ID)) * 3;
+        
+        for (CharTrait ct : traits) {
+            if(!ct.isAcquiredAtCreation()) continue; //Exclue les traits donnés par le MJ après la création
+            int cost = ct.getTrait().getCost();
+            budget += ct.getTrait().getTraitType() == TraitType.FLAW ? cost : -cost;
+        }
+
+        int spent = skills.stream().mapToInt(cs -> CharacterRules.creationCost(cs.getScore())).sum();
+        return budget - spent;
+    }
+
+    public int getTalentPointsRemaining() {
+        int budget = CharacterRules.talentPointsForSoul(getCharacteristicScore(CharacterRules.AME_ID));
+        int spent = talents.stream().mapToInt(ct -> CharacterRules.creationCost(ct.getLevel())).sum();
+        return budget - spent;
     }
 }

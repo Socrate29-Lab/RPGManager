@@ -15,6 +15,6 @@ public record RpgCharacterCreateRequest(
 ) {
     public record CharacteristicInput(
             @NotNull Long characID,
-            @PositiveOrZero int score
+            @Min(1) @Max(5) int score
     ) { }
 }
