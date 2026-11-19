@@ -7,4 +7,7 @@ public record InventoryItem(
         int quantity,
         int equippedQuantity,
         int remainingUses
-) { }
+) { 
+        @Override 
+        public String toString() { return name; }
+}
