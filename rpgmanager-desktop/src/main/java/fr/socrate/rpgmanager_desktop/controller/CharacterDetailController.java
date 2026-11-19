@@ -7,6 +7,7 @@ import fr.socrate.rpgmanager_desktop.model.ItemSummary;
 import fr.socrate.rpgmanager_desktop.model.RpgCharacterDetail;
 import fr.socrate.rpgmanager_desktop.model.RpgCharacterDetail.*;
 import fr.socrate.rpgmanager_desktop.service.ApiClient;
+import fr.socrate.rpgmanager_desktop.service.ApiException;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class CharacterDetailController {
@@ -243,6 +245,15 @@ public class CharacterDetailController {
             RpgCharacterDetail.class)));
     }
 
+    private Optional<Integer> parsePositive(String text) {
+        try {
+            int value = Integer.parseInt(text.trim());
+            return value > 0 ? Optional.of(value) : Optional.empty();
+        } catch (NumberFormatException e) {
+            return Optional.empty();
+        } 
+    }
+
     private Optional<Integer> askAmount(String question) {
         TextInputDialog dialog = new TextInputDialog();
         dialog.setTitle("Montant");
@@ -257,8 +268,12 @@ public class CharacterDetailController {
         });
     }
 
-    // Execute un appel API, puis affiche le personnage renvoyé
     private void call(Supplier<RpgCharacterDetail> request) {
+        call(request, this::showError);
+    }
+
+    // Execute un appel API, puis affiche le personnage renvoyé
+    private void call(Supplier<RpgCharacterDetail> request, Consumer<Throwable> onError) {
         Task<RpgCharacterDetail> task = new Task<>() {
             @Override 
             protected RpgCharacterDetail call() {
@@ -266,7 +281,11 @@ public class CharacterDetailController {
             }
         };
         task.setOnSucceeded(e -> display(task.getValue()));
-        task.setOnFailed(e -> new Alert(Alert.AlertType.ERROR, task.getException().getMessage()).showAndWait());
+        task.setOnFailed(e -> onError.accept(task.getException()));
         new Thread(task).start();
+    }
+
+    private void showError(Throwable error) {
+        new Alert(Alert.AlertType.ERROR, error.getMessage()).showAndWait();
     }
 }
