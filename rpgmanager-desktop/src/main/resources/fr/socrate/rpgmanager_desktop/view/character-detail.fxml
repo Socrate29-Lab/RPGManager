@@ -32,6 +32,8 @@
         <TabPane tabClosingPolicy="UNAVAILABLE">
             <Tab text="Caractéristiques et traits">
                 <HBox spacing="8">
+                    <padding><Insets top="8" right="8" bottom="8" left="8"/></padding>
+
                     <TableView fx:id="characteristicTable">
                         <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/></columnResizePolicy>
                         <columns>
@@ -39,34 +41,54 @@
                             <TableColumn fx:id="characteristicScoreColumn" text="Score"/>
                         </columns>
                     </TableView>
-                    <TableView fx:id="traitTable" HBox.hgrow="ALWAYS">
-                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/></columnResizePolicy>
-                        <columns>
-                            <TableColumn fx:id="traitNameColumn" text="Trait"/>
-                            <TableColumn fx:id="traitTypeColumn" text="Type"/>
-                            <TableColumn fx:id="traitModulationColumn" text="Effet"/>
-                        </columns>
-                    </TableView>
+
+                    <VBox spacing="8" HBox.hgrow="ALWAYS">
+                        <TableView fx:id="traitTable" VBox.vgrow="ALWAYS">
+                            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/></columnResizePolicy>
+                            <columns>
+                                <TableColumn fx:id="traitNameColumn" text="Trait"/>
+                                <TableColumn fx:id="traitTypeColumn" text="Type"/>
+                                <TableColumn fx:id="traitModulationColumn" text="Effet"/>
+                            </columns>
+                        </TableView>
+                        <HBox spacing="8">
+                            <Button text="Ajouter…" onAction="#onAddTrait"/>
+                            <Button fx:id="removeTraitButton" text="Retirer" onAction="#onRemoveTrait"/>
+                        </HBox>
+                    </VBox>
                 </HBox>
             </Tab>
             <Tab text="Compétences">
-                <TableView fx:id="skillTable">
-                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/></columnResizePolicy>
-                    <columns>
-                        <TableColumn fx:id="skillNameColumn" text="Compétence"/>
-                        <TableColumn fx:id="skillInvestedColumn" text="Points investis"/>
-                        <TableColumn fx:id="skillTotalColumn" text="Total"/>
-                    </columns>
-                </TableView>
+                <VBox spacing="8">
+                    <padding><Insets top="8" right="8" bottom="8" left="8"/></padding>
+                    <TableView fx:id="skillTable" VBox.vgrow="ALWAYS">
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/></columnResizePolicy>
+                        <columns>
+                            <TableColumn fx:id="skillNameColumn" text="Compétence"/>
+                            <TableColumn fx:id="skillInvestedColumn" text="Points investis"/>
+                            <TableColumn fx:id="skillTotalColumn" text="Total"/>
+                        </columns>
+                    </TableView>
+                    <HBox spacing="8">
+                        <Button fx:id="investSkillButton" text="Investir des points…" onAction="#onInvestSkill"/>
+                    </HBox>
+                </VBox>
             </Tab>
             <Tab text="Talents">
-                <TableView fx:id="talentTable" HBox.hgrow="ALWAYS">
-                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/></columnResizePolicy>
-                    <columns>
-                        <TableColumn fx:id="talentNameColumn" text="Talent"/>
-                        <TableColumn fx:id="talentLevelColumn" text="Niveau"/>
-                    </columns>
-                </TableView>
+                <VBox spacing="8">
+                    <padding><Insets top="8" right="8" bottom="8" left="8"/></padding>
+                    <TableView fx:id="talentTable" VBox.vgrow="ALWAYS">
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/></columnResizePolicy>
+                        <columns>
+                            <TableColumn fx:id="talentNameColumn" text="Talent"/>
+                            <TableColumn fx:id="talentLevelColumn" text="Niveau"/>
+                        </columns>
+                    </TableView>
+                    <HBox spacing="8">
+                        <Button text="Ajouter / niveau…" onAction="#onSetTalent"/>
+                        <Button fx:id="removeTalentButton" text="Retirer" onAction="#onRemoveTalent"/>
+                    </HBox>
+                </VBox>
             </Tab>
             <Tab text="Inventaire">
                 <VBox spacing="8">

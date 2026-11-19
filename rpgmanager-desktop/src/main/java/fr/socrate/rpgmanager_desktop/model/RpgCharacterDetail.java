@@ -5,7 +5,8 @@ import java.util.UUID;
 
 public record RpgCharacterDetail (
     UUID characterID, String name, String height, String profession, int lifeMax, int currentLife,
-    int exhaustMax, int currentExhaust, int xp, int luck, Long renownID, String renownName,
+    int exhaustMax, int currentExhaust, int xp, int totalXp, int luck, Long renownID, String renownName,
+    String status, int skillPointsRemaining, int talentPointsRemaining,
 
     List<CharacteristicScore> characteristics,
     List<SkillScore> skills,
