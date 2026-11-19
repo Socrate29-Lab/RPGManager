@@ -6,8 +6,6 @@ public record InventoryItem(
         String itemType,
         int quantity,
         int equippedQuantity,
-        int remainingUses
-) { 
-        @Override 
-        public String toString() { return name; }
-}
+        int remainingUses,
+        int usesPerUnit
+) { }

@@ -8,6 +8,7 @@ import fr.socrate.rpgmanager_api.reference.entity.*;
 import fr.socrate.rpgmanager_api.reference.repository.*;
 import fr.socrate.rpgmanager_api.rpgcharacter.dto.*;
 
+import org.hibernate.Hibernate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -314,14 +315,19 @@ public class RpgCharacterService {
                 .toList();
 
         List<InventoryItem> inventory = c.getInventory().stream()
-                    .map(ci -> new InventoryItem(
-                            ci.getItem().getItemID(),
-                            ci.getItem().getName(),
-                            ItemType.of(ci.getItem()).name(),
-                            ci.getQuantity(),
-                            ci.getEquippedQuantity(),
-                            ci.getRemainingUses()))
-                    .toList();
+        .map(ci -> {
+            int usesPerUnit = Hibernate.unproxy(ci.getItem()) instanceof Consumable cons ? cons.getUses() : 0;
+            int remaining = (usesPerUnit > 0 && ci.getRemainingUses() == 0) ? usesPerUnit : ci.getRemainingUses();
+            return new InventoryItem(
+                    ci.getItem().getItemID(),
+                    ci.getItem().getName(),
+                    ItemType.of(ci.getItem()).name(),
+                    ci.getQuantity(),
+                    ci.getEquippedQuantity(),
+                    remaining,
+                    usesPerUnit);
+        })
+        .toList();
 
         return new RpgCharacterDetail(c.getCharacterID(), c.getName(), c.getHeight(),
                 c.getProfession(), c.getLifeMax(), c.getCurrentLife(),
