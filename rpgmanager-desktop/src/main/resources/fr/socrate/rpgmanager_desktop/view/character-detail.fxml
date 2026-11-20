@@ -33,14 +33,16 @@
             <Tab text="Caractéristiques et traits">
                 <HBox spacing="8">
                     <padding><Insets top="8" right="8" bottom="8" left="8"/></padding>
-
-                    <TableView fx:id="characteristicTable">
-                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/></columnResizePolicy>
-                        <columns>
-                            <TableColumn fx:id="characteristicNameColumn" text="Caractéristique"/>
-                            <TableColumn fx:id="characteristicScoreColumn" text="Score"/>
-                        </columns>
-                    </TableView>
+                        <VBox spacing="8" HBox.hgrow="ALWAYS">
+                            <TableView fx:id="characteristicTable" VBox.vgrow="ALWAYS">
+                                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/></columnResizePolicy>
+                                <columns>
+                                    <TableColumn fx:id="characteristicNameColumn" text="Caractéristique"/>
+                                    <TableColumn fx:id="characteristicScoreColumn" text="Score"/>
+                                </columns>
+                            </TableView>
+                            <Button fx:id="upgradeCharacteristicButton" text="Progresser (+1)" onAction="#onUpgradeCharacteristic"/>
+                        </VBox>
 
                     <VBox spacing="8" HBox.hgrow="ALWAYS">
                         <TableView fx:id="traitTable" VBox.vgrow="ALWAYS">
@@ -65,12 +67,13 @@
                         <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/></columnResizePolicy>
                         <columns>
                             <TableColumn fx:id="skillNameColumn" text="Compétence"/>
-                            <TableColumn fx:id="skillInvestedColumn" text="Points investis"/>
+                            <TableColumn fx:id="skillInvestedColumn" text="Rang"/>
                             <TableColumn fx:id="skillTotalColumn" text="Total"/>
                         </columns>
                     </TableView>
                     <HBox spacing="8">
-                        <Button fx:id="investSkillButton" text="Investir des points…" onAction="#onInvestSkill"/>
+                        <Button fx:id="investSkillButton" text="Fixer le rang…" onAction="#onInvestSkill"/>
+                        <Button fx:id="upgradeSkillButton" text="Progresser (+1)" onAction="#onUpgradeSkill"/>
                     </HBox>
                 </VBox>
             </Tab>
@@ -85,8 +88,10 @@
                         </columns>
                     </TableView>
                     <HBox spacing="8">
-                        <Button text="Ajouter / niveau…" onAction="#onSetTalent"/>
+                        <Button fx:id="addTalentButton" text="Ajouter / niveau…" onAction="#onSetTalent"/>
                         <Button fx:id="removeTalentButton" text="Retirer" onAction="#onRemoveTalent"/>
+                        <Button fx:id="upgradeTalentButton" text="Progresser (+1)" onAction="#onUpgradeTalent"/>
+                        <Button fx:id="learnTalentButton" text="Apprendre..." onAction="#onLearnTalent"/>
                     </HBox>
                 </VBox>
             </Tab>
@@ -136,6 +141,8 @@
             <Separator/>
             <Button fx:id="useLuckButton" text="Utiliser la chance" maxWidth="Infinity" onAction="#onUseLuck"/>
             <Button fx:id="restoreLuckButton" text="Rendre la chance" maxWidth="Infinity" onAction="#onRestoreLuck"/>
+            <Separator/>
+            <Button fx:id="finalizeButton" text="Valider la création" maxWidth="Infinity" onAction="#onFinalize"/>
             <Separator/>
             <Button text="Fermer" maxWidth="Infinity" cancelButton="true" onAction="#onClose"/>
         </VBox>

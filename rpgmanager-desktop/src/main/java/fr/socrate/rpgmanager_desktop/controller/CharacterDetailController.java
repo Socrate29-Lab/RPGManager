@@ -5,7 +5,7 @@ import fr.socrate.rpgmanager_desktop.model.EquipRequest;
 import fr.socrate.rpgmanager_desktop.model.ItemQuantityRequest;
 import fr.socrate.rpgmanager_desktop.model.ItemSummary;
 import fr.socrate.rpgmanager_desktop.model.RpgCharacterDetail;
-import fr.socrate.rpgmanager_desktop.model.SkillInvestRequest;
+import fr.socrate.rpgmanager_desktop.model.SkillRankRequest;
 import fr.socrate.rpgmanager_desktop.model.TalentLevelRequest;
 import fr.socrate.rpgmanager_desktop.model.TalentSummary;
 import fr.socrate.rpgmanager_desktop.model.TraitAddRequest;
@@ -38,6 +38,7 @@ public class CharacterDetailController {
     @FXML private TableView<CharacteristicScore> characteristicTable;
     @FXML private TableColumn<CharacteristicScore, String> characteristicNameColumn;
     @FXML private TableColumn<CharacteristicScore, Number> characteristicScoreColumn;
+    @FXML private Button upgradeCharacteristicButton;
 
     @FXML private TableView<CharacterTrait> traitTable;
     @FXML private TableColumn<CharacterTrait, String> traitNameColumn, traitTypeColumn, traitModulationColumn;
@@ -46,11 +47,12 @@ public class CharacterDetailController {
     @FXML private TableColumn<SkillScore, String> skillNameColumn;
     @FXML private TableColumn<SkillScore, Number> skillInvestedColumn, skillTotalColumn;
 
-    @FXML private Button investSkillButton, removeTalentButton, removeTraitButton;
+    @FXML private Button investSkillButton, upgradeSkillButton;
 
     @FXML private TableView<TalentLevel> talentTable;
     @FXML private TableColumn<TalentLevel, String> talentNameColumn;
     @FXML private TableColumn<TalentLevel, Number> talentLevelColumn;
+    @FXML private Button removeTalentButton, addTalentButton, removeTraitButton, upgradeTalentButton, learnTalentButton;
 
     @FXML private TableView<InventoryItem> inventoryTable;
     @FXML private TableColumn<InventoryItem, String> inventoryNameColumn, inventoryTypeColumn;
@@ -58,10 +60,14 @@ public class CharacterDetailController {
     @FXML private TableColumn<InventoryItem, Number> inventoryUsesColumn;
     @FXML private Button removeItemButton, equipButton, unequipButton, useItemButton;
 
+    @FXML private Button finalizeButton; 
+
     private UUID characterID;
+    private boolean active;
 
     @FXML 
     private void initialize() {
+        characteristicTable.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> refreshUpgradeButtons());
         characteristicNameColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name()));
         characteristicScoreColumn.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().score()));
         
@@ -71,11 +77,13 @@ public class CharacterDetailController {
         traitModulationColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().modulation()));
         removeTraitButton.disableProperty().bind(traitTable.getSelectionModel().selectedItemProperty().isNull());
 
+        skillTable.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> refreshUpgradeButtons());
         skillNameColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name()));
         skillInvestedColumn.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().investedPoints()));
         skillTotalColumn.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().total()));
         investSkillButton.disableProperty().bind(skillTable.getSelectionModel().selectedItemProperty().isNull());
 
+        talentTable.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> refreshUpgradeButtons());
         talentNameColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name()));
         talentLevelColumn.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().level()));
         removeTalentButton.disableProperty().bind(talentTable.getSelectionModel().selectedItemProperty().isNull());
@@ -99,6 +107,7 @@ public class CharacterDetailController {
 
     // ---------- Affichage ----------
     private  void display(RpgCharacterDetail c) {
+        active = "ACTIVE".equals(c.status());
         nameLabel.setText(c.name());
         identityLabel.setText(c.profession() + " | " + c.height() + " | " + c.renownName());
 
@@ -119,10 +128,18 @@ public class CharacterDetailController {
         characteristicTable.setItems(FXCollections.observableArrayList(c.characteristics()));
         skillTable.setItems(FXCollections.observableArrayList(c.skills()));
         talentTable.setItems(FXCollections.observableArrayList(c.talents()));
+        learnTalentButton.setDisable(!active);
         traitTable.setItems(FXCollections.observableArrayList(c.traits()));
         inventoryTable.setItems(FXCollections.observableArrayList(c.inventory()));
 
-        
+        investSkillButton.setText(active ? "Corriger le rang..." : "Fixer le rang...");
+        addTalentButton.setText(active ? "Corriger le niveau..." : "Ajouter/ Modifier...");
+
+        finalizeButton.setDisable(!"CREATION".equals(c.status())
+                || c.skillPointsRemaining() != 0
+                || c.talentPointsRemaining() != 0);
+
+        refreshUpgradeButtons();
     }
     
     private double ratio(int current, int max) {
@@ -158,11 +175,27 @@ public class CharacterDetailController {
     }
 
     @FXML 
+    private void onUpgradeCharacteristic() {
+        CharacteristicScore c = characteristicTable.getSelectionModel().getSelectedItem();
+        if (confirm("Faire progresser '" +c.name() + " ' au rang " + (c.score() + 1) + " ? L'XP sera dépensée.")) {
+            call(() -> ApiClient.post(characterPath() + "/characteristics/" + c.characID() + "/upgrade", RpgCharacterDetail.class));
+        }
+    }
+
+    @FXML
     private void onInvestSkill() {
         SkillScore skill = skillTable.getSelectionModel().getSelectedItem();
-        askAmount("Points à investir dans '" + skill.name() + " '").ifPresent(points ->
-                call(() -> ApiClient.post(characterPath() + "/skills",
-                        new SkillInvestRequest(skill.skillID(), points), RpgCharacterDetail.class)));
+        askNumber("Rang de « " + skill.name() + " » (0 à 5)", skill.investedPoints(), 0, 5)
+                .ifPresent(rank -> call(() -> ApiClient.put(characterPath() + "/skills",
+                        new SkillRankRequest(skill.skillID(), rank), RpgCharacterDetail.class)));
+    }
+
+    @FXML
+    private void onUpgradeSkill() {
+        SkillScore s = skillTable.getSelectionModel().getSelectedItem();
+        if (confirm("Faire progresser « " + s.name() + " » au rang " + (s.investedPoints() + 1) + " ? L'XP sera dépensée.")) {
+            call(() -> ApiClient.post(characterPath() + "/skills/" + s.skillID() + "/upgrade", RpgCharacterDetail.class));
+        }   
     }
 
     @FXML
@@ -174,6 +207,27 @@ public class CharacterDetailController {
                         .ifPresent(pick -> call(() -> ApiClient.put(characterPath() + "/talents",
                                 new TalentLevelRequest(pick.item().talentID(), pick.value()),
                                 RpgCharacterDetail.class))));
+    }
+
+    @FXML
+    private void onLearnTalent() {
+        Set<Long> known = talentTable.getItems().stream().map(TalentLevel::talentID).collect(Collectors.toSet());
+        loadCatalog("/api/talents", new TypeReference<List<TalentSummary>>() {}, catalog ->
+                new CatalogPickerDialog<>("Apprendre un talent", "Choisissez un nouveau talent (16 XP)",
+                        catalog.stream().filter(t -> !known.contains(t.talentID())).toList(),
+                        TalentSummary::name)
+                        .showAndWait()
+                        .ifPresent(pick -> call(() -> ApiClient.post(
+                                characterPath() + "/talents/" + pick.item().talentID() + "/upgrade",
+                                RpgCharacterDetail.class))));
+    }
+
+    @FXML
+    private void onUpgradeTalent() {
+        TalentLevel t = talentTable.getSelectionModel().getSelectedItem();
+        if (confirm("Faire progresser « " + t.name() + " » au niveau " + (t.level() + 1) + " ? L'XP sera dépensée.")) {
+            call(() -> ApiClient.post(characterPath() + "/talents/" + t.talentID() + "/upgrade", RpgCharacterDetail.class));
+        }
     }
 
     @FXML
@@ -209,6 +263,27 @@ public class CharacterDetailController {
         if (confirm("Retirer le trait « " + trait.name() + " » ?")) {
             call(() -> ApiClient.delete(characterPath() + "/traits/" + trait.traitID(), RpgCharacterDetail.class));
         }
+    }
+
+    @FXML 
+    private void onFinalize() {
+        if (confirm("Valider la création ? Le personna passera en progression par l'expérience.")) {
+            call(() -> ApiClient.post(characterPath() + "/finalize", RpgCharacterDetail.class));
+        }
+    }
+
+    private Optional<Integer> askNumber(String question, int initial, int min, int max) {
+        TextInputDialog dialog = new TextInputDialog(String.valueOf(initial));
+        dialog.setTitle("Valeur");
+        dialog.setHeaderText(question);
+        return dialog.showAndWait().flatMap(text -> {
+            try {
+                int value = Integer.parseInt(text.trim());
+                return value >= min && value <= max ? Optional.of(value) : Optional.empty();
+            } catch (NumberFormatException e) {
+                return Optional.empty();
+            }
+        });
     }
 
     // ---------- Méthodes de l'équipement ----------
@@ -368,5 +443,11 @@ public class CharacterDetailController {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION, message, ButtonType.YES, ButtonType.NO);
         alert.setHeaderText(null);
         return alert.showAndWait().filter(b -> b == ButtonType.YES).isPresent();
+    }
+
+    private void refreshUpgradeButtons() {
+        upgradeCharacteristicButton.setDisable(!active || characteristicTable.getSelectionModel().isEmpty());
+        upgradeSkillButton.setDisable(!active || skillTable.getSelectionModel().isEmpty());
+        upgradeTalentButton.setDisable(!active || talentTable.getSelectionModel().isEmpty());
     }
 }
