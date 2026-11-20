@@ -1,0 +1,2 @@
+Lancer l'API : (aller sur le dossier racine) ./mvnw spring-boot:run
+Lancer le client lourd : mvn javafx:run
