@@ -43,6 +43,6 @@ public final class CharacterRules {
     }
 
     public static int skillXpToReach(int rank) { return SKILL_XP_TO_REACH[rank]; }
-    public static int talentCpToReach(int level) { return TALENT_XP_TO_REACH[level]; }
+    public static int talentXpToReach(int level) { return TALENT_XP_TO_REACH[level]; }
     public static int characteristicXpToReach(int rank) { return CHARACTERISTIC_XP_TO_REACH[rank]; }
 }

@@ -240,6 +240,26 @@ public class RpgCharacterService {
         return modify(id, user, c -> c.updateIdentity(request.name(), request.height(), request.profession()));
     }
 
+    // ------------- Evolution du personnage (dépense d'XP)
+    @Transactional 
+    public RpgCharacterDetail upgradeSkill(UUID id, CurrentUser user, Long skillID) {
+        Skill skill = skillRepository.findById(skillID)
+                .orElseThrow(() -> notFound("Compétence introuvable"));
+        return modify(id, user, c -> c.upgradeSkill(skill));
+    }
+
+    @Transactional 
+    public RpgCharacterDetail upgradeTalent(UUID id, CurrentUser user, Long talentID) {
+        Talent talent = talentRepository.findById(talentID)
+                .orElseThrow(() -> notFound("Talent introuvable"));
+        return modify(id, user, c -> c.upgradeTalent(talent));
+    }
+
+    @Transactional 
+    public RpgCharacterDetail upgradeCharacteristic(UUID id, CurrentUser user, Long characID) {
+        return modify(id, user, c -> c.upgradeCharacteristic(characID));
+    }
+
     // ------------- Méthodes internes ----------
 
     private RpgCharacter getCharacterOrThrow(UUID characterID, CurrentUser user) {

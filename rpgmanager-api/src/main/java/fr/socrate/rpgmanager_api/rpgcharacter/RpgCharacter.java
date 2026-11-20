@@ -170,6 +170,12 @@ public class RpgCharacter {
         this.totalXp += amount;
     }
 
+    private void spendXp(int cost) {
+        requireActive();
+        if (cost > this.xp) throw new IllegalStateException("Vous n'avez pas assez d'XP à dépenser");
+        this.xp -= cost;
+    }
+
     public void exhaust(int amount) {
         if (amount < 0) throw new IllegalArgumentException("Epuisement négatif");
         this.currentExhaust = Math.max(0, currentExhaust - amount);
@@ -222,6 +228,25 @@ public class RpgCharacter {
                 .orElse(0);
     }
 
+    //Améliorer ses caractéristiques APRES la création
+    public void upgradeCharacteristic(Long characID) {
+        requireActive();
+        CharCharacteristic line = characteristics.stream()
+                .filter(cc -> cc.getCharacteristic().getCharacID().equals(characID))
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException("Caractéristique introuvable"));
+
+        checkCanUpgrade(line.getScore());
+        int targetRank = line.getScore() +1;
+        spendXp(CharacterRules.characteristicXpToReach(targetRank));
+        line.changeScore(targetRank);
+
+        //Les PV max augmentent avec la Vigueur : le personnage gange aussi ces PV tout de suite
+        if (characID.equals(CharacterRules.VIGUEUR_ID)) {
+            currentLife += CharacterRules.LIFE_PER_VIGUEUR;
+        }
+    }
+
     public void setSkillRank(Skill skill, int rank, boolean enforceRules) {
         checkRank(rank);
         Optional<CharSkill> line = skills.stream()
@@ -244,6 +269,25 @@ public class RpgCharacter {
             line.get().changeScore(rank);
         } else {
             skills.add(new CharSkill(this, skill, rank));
+        }
+    }
+
+    //Augmenter une compétence (après création)
+    public void upgradeSkill(Skill skill) {
+        requireActive();
+        Optional<CharSkill> line = skills.stream()
+                .filter(cs -> cs.getSkill().getSkillID().equals(skill.getSkillID()))
+                .findFirst();
+        int currentRank = line.map(CharSkill::getScore).orElse(0);
+
+        checkCanUpgrade(currentRank);
+        int targetRank = currentRank + 1;
+        spendXp(CharacterRules.skillXpToReach(targetRank)); //Paye les points
+
+        if (line.isPresent()) { //Monte le rang
+            line.get().changeScore(targetRank);
+        } else {
+            skills.add(new CharSkill(this, skill, targetRank));
         }
     }
 
@@ -327,6 +371,25 @@ public class RpgCharacter {
     //Pour retirer un talent
     public void removeTalent(Long talentID) {
         talents.removeIf(ct -> ct.getTalent().getTalentID().equals(talentID));
+    }
+
+    //Modifier les talents une fois la création terminée
+    public void upgradeTalent(Talent talent) {
+        requireActive();
+        Optional<CharTalent> line = talents.stream()
+                .filter(ct -> ct.getTalent().getTalentID().equals(talent.getTalentID()))
+                .findFirst();
+        int currentLevel = line.map(CharTalent::getLevel).orElse(0);
+
+        checkCanUpgrade(currentLevel);
+        int targetLevel = currentLevel + 1;
+        spendXp(CharacterRules.talentXpToReach(targetLevel));
+
+        if (line.isPresent()) {
+            line.get().changeLevel(targetLevel);
+        } else {
+            talents.add(new CharTalent(this, talent, targetLevel));
+        }
     }
 
     //Valider la création du personnage
@@ -486,10 +549,22 @@ public class RpgCharacter {
         }
     }
 
+    private void checkCanUpgrade(int currentRank) {
+    if (currentRank >= CharacterRules.MAX_RANK) {
+        throw new IllegalStateException("Le rang maximum (" + CharacterRules.MAX_RANK + ") est déjà atteint");
+    }
+}
+
     //Vérifier le statut du personnage (Création ou non)
     private void requireCreation() {
         if (status != CharacterStatus.CREATION) {
             throw new IllegalStateException("La création du personnage est terminée");
+        }
+    }
+
+    private void requireActive() {
+        if (status != CharacterStatus.ACTIVE) {
+            throw new IllegalStateException("La création du personnage n'est pas terminée");
         }
     }
 }

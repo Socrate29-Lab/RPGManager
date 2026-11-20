@@ -51,9 +51,22 @@ public class RpgCharacterController {
         return characterService.finalizeCreation(id, currentUser(jwt));
     }
 
-    @PostMapping("/characters/{id}/skills")
-    public RpgCharacterDetail setSkillRank(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody SkillRankRequest request) {
-    return characterService.setSkillRank(id, currentUser(jwt), request);
+    @PostMapping("/characters/{id}/skills/{skillId}/upgrade")
+    public RpgCharacterDetail upgradeSkill(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long skillId) {
+        return characterService.upgradeSkill(id, currentUser(jwt), skillId);
+    }
+
+    @PostMapping ("/characters/{id}/talents/{talentId}/upgrade")
+    public RpgCharacterDetail upgradeTalent(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long talentId) {
+        return characterService.upgradeTalent(id, currentUser(jwt), talentId);
+    }
+
+    @PostMapping ("/characters/{id}/characteristics/{characId}/upgrade")
+    public RpgCharacterDetail upgradeCharacteristic(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long characId) {
+        return characterService.upgradeCharacteristic(id, currentUser(jwt), characId);
     }
 
     @PostMapping("/characters/{id}/traits")
@@ -114,6 +127,11 @@ public class RpgCharacterController {
     }
 
     //Chemins PUT
+    @PutMapping("/characters/{id}/skills")
+    public RpgCharacterDetail setSkillRank(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody SkillRankRequest request) {
+    return characterService.setSkillRank(id, currentUser(jwt), request);
+    }
+
     @PutMapping("/characters/{id}/talents")
     public RpgCharacterDetail setTalentLevel(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody TalentLevelRequest request) {
         return characterService.setTalentLevel(id, currentUser(jwt), request);

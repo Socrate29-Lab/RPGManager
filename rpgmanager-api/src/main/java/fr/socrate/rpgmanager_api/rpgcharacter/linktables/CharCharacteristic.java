@@ -35,4 +35,7 @@ public class CharCharacteristic {
 
     public Characteristic getCharacteristic() { return this.characteristic; }
     public int getScore() { return this.score; }
+    public void changeScore(int score) {
+        this.score = score;
+    }
 }
