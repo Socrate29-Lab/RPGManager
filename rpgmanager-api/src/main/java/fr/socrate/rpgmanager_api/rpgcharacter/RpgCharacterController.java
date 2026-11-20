@@ -44,11 +44,16 @@ public class RpgCharacterController {
     public RpgCharacterDetail create(@AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody RpgCharacterCreateRequest request) {
     return characterService.create(currentUser(jwt).playerID(), request);
-}
+    }
+
+    @PostMapping("/characters/{id}/finalize")
+    public RpgCharacterDetail finalizeCreation(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        return characterService.finalizeCreation(id, currentUser(jwt));
+    }
 
     @PostMapping("/characters/{id}/skills")
-    public RpgCharacterDetail investInSkill(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody SkillInvestRequest request) {
-    return characterService.investInSkill(id, currentUser(jwt), request);
+    public RpgCharacterDetail setSkillRank(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody SkillRankRequest request) {
+    return characterService.setSkillRank(id, currentUser(jwt), request);
     }
 
     @PostMapping("/characters/{id}/traits")

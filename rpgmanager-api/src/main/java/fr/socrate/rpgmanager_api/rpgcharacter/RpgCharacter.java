@@ -199,16 +199,6 @@ public class RpgCharacter {
         this.exhaustMax += amount;
     }
 
-    //Pour ajouter des points dans les compétences à la création de personnage
-    public void investInSkill(Skill skill, int points) {
-        skills.stream()
-              .filter(cs -> cs.getSkill().getSkillID().equals(skill.getSkillID()))
-              .findFirst()
-              .ifPresentOrElse(
-              cs -> cs.addPoints(points),
-              () -> skills.add(new CharSkill(this, skill, points)));
-    }
-
     //Pour ajouter la liste de toutes les compétences à la feuille de personnage (elles ont un score de base, calculé sur les caractéristiques du personnage)
     public int computeSkillTotal(Skill skill) {
         Set<Long> baseIds = skill.getBaseCharacteristics().stream()
@@ -232,35 +222,123 @@ public class RpgCharacter {
                 .orElse(0);
     }
 
+    public void setSkillRank(Skill skill, int rank, boolean enforceRules) {
+        checkRank(rank);
+        Optional<CharSkill> line = skills.stream()
+                .filter(cs -> cs.getSkill().getSkillID().equals(skill.getSkillID()))
+                .findFirst();
+        int currentRank = line.map(CharSkill::getScore).orElse(0);
+
+        if (enforceRules) {
+            requireCreation();
+            int remaining = getSkillPointsRemaining()
+                    + CharacterRules.creationCost(currentRank) //Rend le coût de l'ancien rang
+                    - CharacterRules.creationCost(rank); //Paie le coût du nouveau
+            if (remaining < 0) {
+                throw new IllegalStateException("Points de compétence insuffisants (il en manque " + (-remaining) + ")");
+            }
+        }
+        if (rank == 0) {
+            line.ifPresent(skills::remove); //La ligne "disparait" (elle sera quand même affichée à 0 sur la fiche de personnage)
+        } else if (line.isPresent()) {
+            line.get().changeScore(rank);
+        } else {
+            skills.add(new CharSkill(this, skill, rank));
+        }
+    }
+
     //Vérifier si le personnage a déjà un trait (Qualité/Défaut)
     public boolean hasTrait(Trait trait) {
         return traits.stream().anyMatch(ct -> ct.getTrait().getTraitID().equals(trait.getTraitID()));
     }
 
     //Pour ajouter un trait
-    public void addTrait(Trait trait) {
+    public void addTrait(Trait trait, boolean enforceRules) {
         if (hasTrait(trait)) throw new IllegalStateException("Trait déjà possédé");
+        
+        if (enforceRules) {
+            requireCreation();
+            boolean flaw = trait.getTraitType() == TraitType.FLAW;
+            long sameType = traits.stream()
+                    .filter(CharTrait::isAcquiredAtCreation)
+                    .filter(ct -> ct.getTrait().getTraitType() == trait.getTraitType())
+                    .count();
+
+            if (flaw && sameType >= CharacterRules.MAX_FLAWS) {
+                throw new IllegalStateException("Un personnage ne peut pas avoir plus de " + CharacterRules.MAX_FLAWS + " défauts");
+            }
+            if (!flaw && sameType >= CharacterRules.MAX_QUALITIES) {
+                throw new IllegalStateException("Un personnage ne peut pas avoir plus de " + CharacterRules.MAX_QUALITIES + " qualités");
+            }
+            if (!flaw && getSkillPointsRemaining() - trait.getCost() < 0) {
+                throw new IllegalStateException("Points de compétence insuffisants pour acheter cette qualité");
+            }
+        }
         traits.add(new CharTrait(this, trait, status == CharacterStatus.CREATION));
     }
 
     //Pour retirer un trait
-    public void removeTrait(Long traitID) {
-        traits.removeIf(ct -> ct.getTrait().getTraitID().equals(traitID));
+    public boolean removeTrait(Long traitID, boolean enforceRules) {
+        Optional<CharTrait> line = traits.stream()
+                .filter(ct -> ct.getTrait().getTraitID().equals(traitID))
+                .findFirst();
+        if(line.isEmpty()) return false;
+
+        CharTrait ct = line.get();
+        if(enforceRules) {
+            requireCreation();
+            //Retirer un défaut de la création reprend les points qu'il donnait en bonus
+            if (ct.isAcquiredAtCreation() && ct.getTrait().getTraitType() == TraitType.FLAW
+                    && getSkillPointsRemaining() - ct.getTrait().getCost() < 0) {
+                throw new IllegalStateException("Retirer ce défaut rendrait le buget négatif : libérez d'abord des points de compétence");
+            }
+        }
+        traits.remove(ct);
+        return true;
     }
 
     //Pour ajouter un talent ou modifier son niveau
-    public void setTalentLevel(Talent talent, int level) {
-        talents.stream()
-               .filter(ct -> ct.getTalent().getTalentID().equals(talent.getTalentID()))
-               .findFirst()
-               .ifPresentOrElse(
-                ct -> ct.changeLevel(level),
-                () -> talents.add(new CharTalent(this, talent, level)));
+    public void setTalentLevel(Talent talent, int level, boolean enforceRules) {
+        checkRank(level);
+        Optional<CharTalent> line = talents.stream()
+                .filter(ct -> ct.getTalent().getTalentID().equals(talent.getTalentID()))
+                .findFirst();
+        int currentLevel = line.map(CharTalent::getLevel).orElse(0);
+
+        if (enforceRules) {
+            requireCreation();
+            int remaining = getTalentPointsRemaining()
+                    + CharacterRules.creationCost(currentLevel)
+                    - CharacterRules.creationCost(level);
+            if (remaining < 0) {
+                throw new IllegalStateException("Points de talent insuffisants (il en manque " + (-remaining) + ")");
+            }
+        }
+
+        if (level == 0) {
+            line.ifPresent(talents::remove);
+        } else if (line.isPresent()) {
+            line.get().changeLevel(level);
+        } else {
+            talents.add(new CharTalent(this, talent, level));
+        }
     }
 
     //Pour retirer un talent
     public void removeTalent(Long talentID) {
         talents.removeIf(ct -> ct.getTalent().getTalentID().equals(talentID));
+    }
+
+    //Valider la création du personnage
+    public void finalizeCreation() {
+        requireCreation();
+        int skillPoints = getSkillPointsRemaining();
+        int talentPoints = getTalentPointsRemaining();
+        if (skillPoints != 0 || talentPoints != 0) {
+            throw new IllegalStateException("Dépensez tous vos points (compétences : " + skillPoints
+                                                + ", talents : " + talentPoints + ")");
+        }
+        this.status = CharacterStatus.ACTIVE;
     }
 
     private Optional<CharInventory> findInventoryLine(Long itemID) {
@@ -400,5 +478,18 @@ public class RpgCharacter {
         int budget = CharacterRules.talentPointsForSoul(getCharacteristicScore(CharacterRules.AME_ID));
         int spent = talents.stream().mapToInt(ct -> CharacterRules.creationCost(ct.getLevel())).sum();
         return budget - spent;
+    }
+
+    private void checkRank(int rank) {
+        if (rank < 0 || rank > CharacterRules.MAX_RANK) {
+            throw new IllegalArgumentException("Le rang doit être compris entre 0 et " + CharacterRules.MAX_RANK);
+        }
+    }
+
+    //Vérifier le statut du personnage (Création ou non)
+    private void requireCreation() {
+        if (status != CharacterStatus.CREATION) {
+            throw new IllegalStateException("La création du personnage est terminée");
+        }
     }
 }

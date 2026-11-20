@@ -89,40 +89,51 @@ public class RpgCharacterService {
         return toDetail(characterRepository.save(character));
     }
 
+    @Transactional 
+    public RpgCharacterDetail finalizeCreation(UUID id, CurrentUser user) {
+        return modify(id, user, RpgCharacter::finalizeCreation);
+    }
+
     // ------------ Ajout de points dans les compétences à la création du perso -------------------- 
     @Transactional
-    public RpgCharacterDetail investInSkill(UUID characterID, CurrentUser user, SkillInvestRequest request) {
-        RpgCharacter character = getCharacterOrThrow(characterID, user);
+    public RpgCharacterDetail setSkillRank(UUID id, CurrentUser user, SkillRankRequest request) {
         Skill skill = skillRepository.findById(request.skillID())
                 .orElseThrow(() -> notFound("Compétence introuvable"));
-
-        character.investInSkill(skill, request.points());
-        return toDetail(character);
+                return modify(id, user, c -> c.setSkillRank(skill, request.rank(), !user.admin()));
     }
 
-    // ------------ Ajout des traits au personnage à la création du perso ------------------
+    // ------------ Gestion des traits du personnage  ------------------
     @Transactional 
-    public RpgCharacterDetail addTrait(UUID characterID, CurrentUser user, TraitAddRequest request) {
-        RpgCharacter character = getCharacterOrThrow(characterID, user);
+    public RpgCharacterDetail addTrait(UUID id, CurrentUser user, TraitAddRequest request) {
         Trait trait = traitRepository.findById(request.traitID())
                 .orElseThrow(() -> notFound("Trait introuvable"));
-
-        if (character.hasTrait(trait)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Le personnage possède déjà ce trait");
-        }
-        character.addTrait(trait);
-        return toDetail(character);
+        return modify(id, user, c -> c.addTrait(trait, !user.admin()));
     }
 
-    // ----------- Ajout des talents du personnage -------------
+    @Transactional
+    public RpgCharacterDetail removeTrait(UUID id, CurrentUser user, Long traitID) {
+        return modify(id, user, c-> {
+            if (!c.removeTrait(traitID, !user.admin())) {
+                throw notFound("Le personnage ne possède pas ce trait");
+            }
+        });
+    }
+
+    // ----------- Gestion des talents du personnage -------------
     @Transactional 
-    public RpgCharacterDetail setTalentLevel(UUID characterID, CurrentUser user, TalentLevelRequest request) {
-        RpgCharacter character = getCharacterOrThrow(characterID, user);
+    public RpgCharacterDetail setTalentLevel(UUID id, CurrentUser user, TalentLevelRequest request) {
         Talent talent = talentRepository.findById(request.talentID())
                 .orElseThrow(() -> notFound("Talent introuvable"));
-        
-        character.setTalentLevel(talent,request.level());
-        return toDetail(character);
+        return modify(id, user, c -> c.setTalentLevel(talent, request.level(), !user.admin()));
+    }
+
+    @Transactional 
+    public RpgCharacterDetail removeTalent(UUID id, CurrentUser user, Long talentID) {
+        return modify(id, user, c -> {
+            Talent talent = talentRepository.findById(talentID)
+                    .orElseThrow(() -> notFound("Talent introuvable"));
+            c.setTalentLevel(talent, 0, !user.admin());
+        });
     }
     
 
@@ -130,22 +141,6 @@ public class RpgCharacterService {
     @Transactional 
     public void delete(UUID characterID, CurrentUser user) {
         characterRepository.delete(getCharacterOrThrow(characterID, user));
-    }
-
-    // ----------- Suppression d'un trait ---------
-    @Transactional
-    public RpgCharacterDetail removeTrait(UUID characterID, CurrentUser user, Long traitID) {
-        RpgCharacter character = getCharacterOrThrow(characterID, user);
-        character.removeTrait(traitID);
-        return toDetail(character);
-    }
-
-    // ---------- Suppression d'un talent -----------
-    @Transactional 
-    public RpgCharacterDetail removeTalent(UUID characterID, CurrentUser user, Long talentID) {
-        RpgCharacter character = getCharacterOrThrow(characterID, user);
-        character.removeTalent(talentID);
-        return toDetail(character);
     }
 
     // ------------- Gestion de l'inventaire -----------
