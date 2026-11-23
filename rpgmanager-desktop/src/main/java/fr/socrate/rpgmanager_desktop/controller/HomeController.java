@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 public class HomeController {
 
@@ -52,6 +53,7 @@ public class HomeController {
     @FXML private TableColumn<TalentSummary, String> talentNameColumn;
     @FXML private TableColumn<TalentSummary, String> talentDescriptionColumn;
     private final ObservableList<TalentSummary> talents = FXCollections.observableArrayList();
+    @FXML private Button deleteTalentButton;
 
     //Onglet Traits
     @FXML private TextField traitSearch;
@@ -122,6 +124,7 @@ public class HomeController {
             this::openTalent);
 
         load("/api/talents", new TypeReference<List<TalentSummary>>() {}, talents);
+        deleteTalentButton.disableProperty().bind(talentTable.getSelectionModel().selectedItemProperty().isNull());
 
         // ---------- Traits ----------
         textColumn(traitTypeColumn, TraitSummary::traitType);
@@ -276,8 +279,38 @@ public class HomeController {
         System.out.println("Ouvrir " + item.itemID());
     }
 
+    @FXML 
+    private void onNewTalent() {
+        new TalentFormDialog(null).showAndWait().ifPresent(request ->
+            saveAndReloadTalents(() -> ApiClient.post("/api/admin/talents/", request, TalentSummary.class)));
+    }
+
+    @FXML 
+    private void onDeleteTalent() {
+        TalentSummary talent = talentTable.getSelectionModel().getSelectedItem();
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "Supprimer définitivement le talent '" + talent.name() + "' ?", ButtonType.YES, ButtonType.NO);
+        if (confirm.showAndWait().filter(b -> b == ButtonType.YES).isPresent()) {
+            saveAndReloadTalents(() -> ApiClient.delete ("/api/admin/talents" + talent.talentID(), Void.class));
+        }
+    }
+
     private void openTalent(TalentSummary talent) {
-        System.out.println("Ouvrir " + talent.talentID());
+        new TalentFormDialog(talent).showAndWait().ifPresent(request -> 
+            saveAndReloadTalents(() -> ApiClient.put("/api/admin/talents" + talent.talentID(), request, TalentSummary.class)));
+    }
+
+    private void saveAndReloadTalents(Supplier<?> request) {
+            Task<Void> task = new Task<>() {
+                @Override 
+                protected Void call() {
+                    request.get();
+                    return null;
+                }
+            };
+            task.setOnSucceeded(e -> load("/api/talents", new TypeReference<List<TalentSummary>>() {}, talents));
+            task.setOnFailed(e -> new Alert(Alert.AlertType.ERROR, task.getException().getMessage()).showAndWait());
+            new Thread(task).start();
     }
 
     private void openTrait(TraitSummary trait) {
