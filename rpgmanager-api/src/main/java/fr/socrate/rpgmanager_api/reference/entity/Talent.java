@@ -1,5 +1,7 @@
 package fr.socrate.rpgmanager_api.reference.entity;
 
+import java.util.Objects;
+
 import jakarta.persistence.*;
 
 @Entity 
@@ -20,10 +22,15 @@ public class Talent {
 
     public Talent(String name, String description){
         this.name = name;
-        this.description = description;
+        this.description = Objects.requireNonNullElse(description, "");
     }
     
     public Long getTalentID() { return this.talentID; }
     public String getName() { return this.name; }
     public String getDescription() { return this.description; }
+
+    public void update(String name, String description) {
+        this.name = name;
+        this.description = Objects.requireNonNullElse(description, "");
+    }
 }
