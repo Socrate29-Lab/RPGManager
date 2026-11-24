@@ -2,6 +2,7 @@ package fr.socrate.rpgmanager_api.reference.entity;
 
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import jakarta.persistence.*;
@@ -35,12 +36,22 @@ public class Skill {
 
     protected Skill() {}
 
-    public Skill(String name, String description){
+    public Skill(String name, String description, Set<Characteristic> baseCharacteristics) {
+        update(name, description, baseCharacteristics);
+    }
+
+    public void update(String name, String description, Set<Characteristic> baseCharacteristics) {
+        if (baseCharacteristics.isEmpty() || baseCharacteristics.size() > 2) {
+            throw new IllegalArgumentException("Une compétence repose sur 1 ou 2 caractéristiques");
+        }
         this.name = name;
-        this.description = description;
+        this.description = Objects.requireNonNullElse(description, "");
+        this.baseCharacteristics.clear();
+        this.baseCharacteristics.addAll(baseCharacteristics);
     }
 
     public Long getSkillID() { return this.skillID; }
     public String getName() { return this.name; }
     public String getDescription() { return this.description; }
+
 }

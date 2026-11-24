@@ -6,5 +6,5 @@ import jakarta.validation.constraints.NotNull;
 
 public record CharacteristicScoreRequest(
     @NotNull Long characID,
-    @Min(0) @Max(5) int score
+    @Min(0) @Max(6) int score
 ) { }

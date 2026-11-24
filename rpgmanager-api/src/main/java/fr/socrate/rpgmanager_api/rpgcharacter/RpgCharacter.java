@@ -249,8 +249,8 @@ public class RpgCharacter {
 
     //Corriger un score de caractéristique (pour le MJ, appliquer le malus d'un trait par exemple)
     public void correctCharacteristic(Long characID, int score) {
-        if (score <0 || score > CharacterRules.MAX_RANK) {
-            throw new IllegalArgumentException("Le score doit être compris entre 0 et " + CharacterRules.MAX_RANK);
+        if (score < CharacterRules.CORRECTION_MIN || score > CharacterRules.CORRECTION_MAX) {
+            throw new IllegalArgumentException("Le score doit être compris entre " + CharacterRules.CORRECTION_MIN + " et " + CharacterRules.CORRECTION_MAX);
         }
         CharCharacteristic line = characteristics.stream()
                 .filter(cc -> cc.getCharacteristic().getCharacID().equals(characID))

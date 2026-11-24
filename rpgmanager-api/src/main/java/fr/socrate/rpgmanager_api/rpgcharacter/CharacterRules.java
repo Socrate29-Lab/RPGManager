@@ -15,6 +15,10 @@ public final class CharacterRules {
     public static final int CHARACTERISTIC_MIN = 1;
     public static final int MAX_RANK = 5; // <-- pour Carac, Comp et Talent
 
+    // ---- Outrepassement des règles pour un MJ ----
+    public static final int CORRECTION_MIN = 0;
+    public static final int CORRECTION_MAX = MAX_RANK +1;
+
     // ---- Création : traits ----
     public static final int MAX_FLAWS = 3;
     public static final int MAX_QUALITIES = 2;
@@ -39,7 +43,7 @@ public final class CharacterRules {
     }
 
     public static int talentPointsForSoul(int soul) {
-        return TALENT_POINTS_BY_SOUL[soul];
+        return TALENT_POINTS_BY_SOUL[Math.min(soul, MAX_RANK)];
     }
 
     public static int skillXpToReach(int rank) { return SKILL_XP_TO_REACH[rank]; }
