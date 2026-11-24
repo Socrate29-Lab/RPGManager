@@ -247,6 +247,20 @@ public class RpgCharacter {
         }
     }
 
+    //Corriger un score de caractéristique (pour le MJ, appliquer le malus d'un trait par exemple)
+    public void correctCharacteristic(Long characID, int score) {
+        if (score <0 || score > CharacterRules.MAX_RANK) {
+            throw new IllegalArgumentException("Le score doit être compris entre 0 et " + CharacterRules.MAX_RANK);
+        }
+        CharCharacteristic line = characteristics.stream()
+                .filter(cc -> cc.getCharacteristic().getCharacID().equals(characID))
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException("Caractéristique introuvable"));
+
+        line.changeScore(score);
+        currentLife = Math.min(currentLife, getLifeMax()); //Pour baisser les pv actuels si les PV max deviennent inférieurs
+    }
+
     public void setSkillRank(Skill skill, int rank, boolean enforceRules) {
         checkRank(rank);
         Optional<CharSkill> line = skills.stream()

@@ -2,11 +2,12 @@ package fr.socrate.rpgmanager_api.admin;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import fr.socrate.rpgmanager_api.reference.dto.TalentRequest;
 import fr.socrate.rpgmanager_api.reference.dto.TalentResponse;
 import fr.socrate.rpgmanager_api.reference.service.TalentService;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
+
 import jakarta.validation.Valid;
 
 @RestController 

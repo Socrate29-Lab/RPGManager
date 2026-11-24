@@ -102,6 +102,11 @@ public class RpgCharacterService {
                 return modify(id, user, c -> c.setSkillRank(skill, request.rank(), !user.admin()));
     }
 
+    @Transactional 
+    public RpgCharacterDetail correctCharacteristic(UUID id, CurrentUser user, CharacteristicScoreRequest request) {
+        return modify(id, user, c -> c.correctCharacteristic(request.characID(), request.score()));
+    }
+    
     // ------------ Gestion des traits du personnage  ------------------
     @Transactional 
     public RpgCharacterDetail addTrait(UUID id, CurrentUser user, TraitAddRequest request) {

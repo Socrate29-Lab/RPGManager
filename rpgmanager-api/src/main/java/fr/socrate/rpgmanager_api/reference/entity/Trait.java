@@ -1,5 +1,7 @@
 package fr.socrate.rpgmanager_api.reference.entity;
 
+import java.util.Objects;
+
 import fr.socrate.rpgmanager_api.reference.TraitType;
 import jakarta.persistence.*;
 
@@ -29,10 +31,12 @@ public class Trait {
 
     protected Trait() { }
 
-    public Trait(String name, String description, int cost){
+    public Trait(TraitType traitType, String name, String modulation, String description, int cost){
+        this.traitType = traitType;
         this.name = name;
-        this.description = description;
-        this.cost = cost;
+        this.modulation = modulation;
+        this.description = Objects.requireNonNullElse(description, "");
+        this.cost = Objects.requireNonNullElse(cost, 0);
     }
 
     public Long getTraitID() { return this.traitID; }
@@ -41,4 +45,12 @@ public class Trait {
     public String getModulation() { return this.modulation; }
     public String getDescription() { return this.description; }
     public int getCost() { return this.cost; }
+
+    public void update(TraitType traitType, String name, String modulation, String description, int cost) {
+        this.traitType = traitType;
+        this.name = name;
+        this.modulation = modulation;
+        this.description = Objects.requireNonNullElse(description, "");
+        this.cost = Objects.requireNonNullElse(cost, 0);
+    }
 }
