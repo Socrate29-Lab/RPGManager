@@ -23,41 +23,40 @@ import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 public class HomeController {
 
     //Onglet Personnages
     @FXML private TextField characterSearch;
-    @FXML private Button characterDetailButton;
     @FXML private TableView<RpgCharacterSummary> characterTable;
     @FXML private TableColumn<RpgCharacterSummary, String> characterPlayerColumn;
     @FXML private TableColumn<RpgCharacterSummary, String> characterNameColumn;
     @FXML private TableColumn<RpgCharacterSummary, String> characterProfessionColumn;
     @FXML private TableColumn<RpgCharacterSummary, String> characterRenownColumn;
     private final ObservableList<RpgCharacterSummary> characters = FXCollections.observableArrayList();
+    @FXML private Button characterDetailButton;
 
     //Onglet Objets
     @FXML private TextField itemSearch;
-    @FXML private Button itemDetailButton;
     @FXML private TableView<ItemSummary> itemTable;
     @FXML private TableColumn<ItemSummary, String> itemCategoryColumn;
     @FXML private TableColumn<ItemSummary, String> itemNameColumn;
     @FXML private TableColumn<ItemSummary, Number> itemCostColumn;
     @FXML private TableColumn<ItemSummary, String> itemDescriptionColumn;
     private final ObservableList<ItemSummary> items = FXCollections.observableArrayList();
+    @FXML private Button itemDetailButton;
 
     //Onglet Talents
     @FXML private TextField talentSearch;
-    @FXML private Button talentDetailButton;
     @FXML private TableView<TalentSummary> talentTable;
     @FXML private TableColumn<TalentSummary, String> talentNameColumn;
     @FXML private TableColumn<TalentSummary, String> talentDescriptionColumn;
     private final ObservableList<TalentSummary> talents = FXCollections.observableArrayList();
-    @FXML private Button deleteTalentButton;
+    @FXML private Button talentDetailButton, deleteTalentButton;
 
     //Onglet Traits
     @FXML private TextField traitSearch;
-    @FXML private Button traitDetailButton;
     @FXML private TableView<TraitSummary> traitTable;
     @FXML private TableColumn<TraitSummary, String> traitTypeColumn;
     @FXML private TableColumn<TraitSummary, String> traitNameColumn;
@@ -65,23 +64,24 @@ public class HomeController {
     @FXML private TableColumn<TraitSummary, Number> traitCostColumn;
     @FXML private TableColumn<TraitSummary, String> traitDescriptionColumn;
     private final ObservableList<TraitSummary> traits = FXCollections.observableArrayList();
-    @FXML private Button deleteTraitButton;
+    @FXML private Button traitDetailButton, deleteTraitButton;
 
     //onglet Compétences
-    @FXML TextField skillSearch;
-    @FXML private Button skillDetailButton;
+    @FXML private TextField skillSearch;
     @FXML private TableView<SkillSummary> skillTable;
     @FXML private TableColumn<SkillSummary, String> skillNameColumn;
     @FXML private TableColumn<SkillSummary, String> skillDescriptionColumn;
+    @FXML private TableColumn<SkillSummary, String> skillBaseColumn;
     private final ObservableList<SkillSummary> skills = FXCollections.observableArrayList();
+    @FXML private Button skillDetailButton, deleteSkillButton;
 
     //onglet Joueurs
     @FXML private TextField playerSearch;
-    @FXML private Button playerDetailButton;
     @FXML private TableView<PlayerSummary> playerTable;
     @FXML private TableColumn<PlayerSummary, String> playerRoleColumn;
     @FXML private TableColumn<PlayerSummary, String> playerLoginColumn;
     private final ObservableList<PlayerSummary> players = FXCollections.observableArrayList();
+    @FXML private Button playerDetailButton;
 
     @FXML
     private void initialize() {
@@ -98,7 +98,7 @@ public class HomeController {
                     || c.playerLogin().toLowerCase().contains(q),
                 this::openCharacter);
 
-        load("/api/admin/characters", new TypeReference<List<RpgCharacterSummary>>() {}, characters);
+        reloadCharacters();
 
         // ---------- Objets ----------
         textColumn(itemCategoryColumn, ItemSummary::itemType);
@@ -113,7 +113,7 @@ public class HomeController {
                     || i.description().toLowerCase().contains(q),
                 this::openItem);
 
-        load("/api/items", new TypeReference<List<ItemSummary>>() {}, items);
+        reloadItems();
 
         // ---------- Talents ----------
         textColumn(talentNameColumn, TalentSummary::name);
@@ -124,7 +124,7 @@ public class HomeController {
                 || t.description().toLowerCase().contains(q),
             this::openTalent);
 
-        load("/api/talents", new TypeReference<List<TalentSummary>>() {}, talents);
+        reloadTalents();
 
         deleteTalentButton.disableProperty().bind(talentTable.getSelectionModel().selectedItemProperty().isNull());
 
@@ -143,19 +143,22 @@ public class HomeController {
                 || tr.description().toLowerCase().contains(q),
                 this::openTrait);
 
-        load("/api/traits", new TypeReference<List<TraitSummary>>() {}, traits);
+        reloadTraits();
         deleteTraitButton.disableProperty().bind(traitTable.getSelectionModel().selectedItemProperty().isNull());
 
         // ---------- Compétences ----------
         textColumn(skillNameColumn, SkillSummary::name);
         textColumn(skillDescriptionColumn, SkillSummary::description);
+        textColumn(skillBaseColumn, s -> s.baseCharacteristics().stream()
+            .map(CharacteristicRef::name).collect(Collectors.joining(", ")));
 
         setupTable(skillTable, skillSearch, skillDetailButton, skills,
             (s, q) -> s.name().toLowerCase().contains(q)
                 || s.description().toLowerCase().contains(q),
                 this::openSkill);
         
-        load("/api/skills", new TypeReference<List<SkillSummary>>() {}, skills);
+        reloadSkills();
+        deleteSkillButton.disableProperty().bind(skillTable.getSelectionModel().selectedItemProperty().isNull());
 
         // ---------- Joueurs ----------
         textColumn(playerRoleColumn, PlayerSummary::role);
@@ -166,7 +169,7 @@ public class HomeController {
                     || p.role().toLowerCase().contains(q),
                 this::openPlayer);
 
-        load("/api/admin/players", new TypeReference<List<PlayerSummary>>() {}, players);
+        reloadPlayers();
     }
 
     private <T> void textColumn(TableColumn<T, String> column, Function<T, String> getter) {
@@ -227,35 +230,12 @@ public class HomeController {
         });
     }
 
-    @FXML 
-    private void onItemDetail() {
-        openItem(itemTable.getSelectionModel().getSelectedItem());
-    }
-    private void openItem(ItemSummary item) {
-        System.out.println("Ouvrir " + item.itemID());
-    }
-
-    @FXML 
-    private void onTraitDetail() {
-        openTrait(traitTable.getSelectionModel().getSelectedItem());
-    }
-
-    @FXML 
-    private void onSkillDetail() {
-        openSkill(skillTable.getSelectionModel().getSelectedItem());
-    }
-
-    @FXML
-    private void onPlayerDetail() {
-        openPlayer(playerTable.getSelectionModel().getSelectedItem());
+    // ----------- Joueurs -----------
+    private void reloadPlayers() {
+        load("/api/admin/players", new TypeReference<List<PlayerSummary>>() {}, players);
     }
 
     // ----------- Personnage -----------
-    @FXML
-    private void onCharacterDetail() {
-        openCharacter(characterTable.getSelectionModel().getSelectedItem());
-    }
-
     private void openCharacter(RpgCharacterSummary character) {
         try {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("view/character-detail.fxml"));
@@ -266,8 +246,7 @@ public class HomeController {
             CharacterDetailController controller = loader.getController();
             controller.setCharacter(character.characterID());
 
-            stage.setOnHidden(e -> load("/api/admin/characters",
-                    new TypeReference<List<RpgCharacterSummary>>() {}, characters));
+            stage.setOnHidden(e -> reloadCharacters());
             stage.show();
         } catch (IOException e) {
             e.printStackTrace();
@@ -275,21 +254,20 @@ public class HomeController {
         }
     }
 
-    // ----------- Talents -----------
-    @FXML 
-    private void onTalentDetail() {
-        openTalent(talentTable.getSelectionModel().getSelectedItem());
+    private void reloadCharacters () {
+        load("/api/admin/characters", new TypeReference<List<RpgCharacterSummary>>() {}, characters);
     }
 
+    // ----------- Talents -----------
     private void openTalent(TalentSummary talent) {
         new TalentFormDialog(talent).showAndWait().ifPresent(request -> 
-            saveAndReloadTalents(() -> ApiClient.put("/api/admin/talents/" + talent.talentID(), request, TalentSummary.class)));
+            saveAndReload(() -> ApiClient.put("/api/admin/talents/" + talent.talentID(), request, TalentSummary.class), this::reloadTalents));
     }
 
     @FXML 
     private void onNewTalent() {
         new TalentFormDialog(null).showAndWait().ifPresent(request ->
-            saveAndReloadTalents(() -> ApiClient.post("/api/admin/talents", request, TalentSummary.class)));
+            saveAndReload(() -> ApiClient.post("/api/admin/talents", request, TalentSummary.class), this::reloadTalents));
     }
 
     @FXML 
@@ -298,32 +276,24 @@ public class HomeController {
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
                 "Supprimer définitivement le talent '" + talent.name() + "' ?", ButtonType.YES, ButtonType.NO);
         if (confirm.showAndWait().filter(b -> b == ButtonType.YES).isPresent()) {
-            saveAndReloadTalents(() -> ApiClient.delete ("/api/admin/talents/" + talent.talentID(), Void.class));
+            saveAndReload(() -> ApiClient.delete ("/api/admin/talents/" + talent.talentID(), Void.class), this::reloadTalents);
         }
     }
 
-    private void saveAndReloadTalents(Supplier<?> request) {
-            Task<Void> task = new Task<>() {
-                @Override 
-                protected Void call() {
-                    request.get();
-                    return null;
-                }
-            };
-            task.setOnSucceeded(e -> load("/api/talents", new TypeReference<List<TalentSummary>>() {}, talents));
-            task.setOnFailed(e -> new Alert(Alert.AlertType.ERROR, task.getException().getMessage()).showAndWait());
-            new Thread(task).start();
+    private void reloadTalents() {
+        load("/api/talents", new TypeReference<List<TalentSummary>>() {}, talents);
     }
 
     // ----------- Traits -----------
     @FXML 
     private void onNewTrait() {
         new TraitFormDialog(null).showAndWait().ifPresent(request -> 
-            saveAndReloadTraits(() -> ApiClient.post("/api/admin/traits", request, TraitSummary.class)));
+            saveAndReload(() -> ApiClient.post("/api/admin/traits", request, TraitSummary.class), this::reloadTraits));
     }
+
     private void openTrait(TraitSummary trait) {
         new TraitFormDialog(trait).showAndWait().ifPresent(request ->
-            saveAndReloadTraits(() -> ApiClient.put("/api/admin/traits/" + trait.traitID(), request, TraitSummary.class)));
+            saveAndReload(() -> ApiClient.put("/api/admin/traits/" + trait.traitID(), request, TraitSummary.class), this::reloadTraits));
     }
 
     @FXML
@@ -332,29 +302,76 @@ public class HomeController {
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
                 "Supprimer définitivement le trait '" + trait.name() + "' ?", ButtonType.YES, ButtonType.NO);
         if (confirm.showAndWait().filter(b -> b == ButtonType.YES).isPresent()) {
-            saveAndReloadTraits(() -> ApiClient.delete("/api/admin/traits/" + trait.traitID(), Void.class));
+            saveAndReload(() -> ApiClient.delete("/api/admin/traits/" + trait.traitID(), Void.class), this::reloadTraits);
         }
     }
 
-    private void saveAndReloadTraits(Supplier<?> request) {
+    private void reloadTraits() {
+        load("/api/traits", new TypeReference<List<TraitSummary>>() {}, traits);
+    }
+
+    // ----------- Compétences -----------
+    @FXML 
+    private void onNewSkill() {
+        withCharacteristics(all -> new SkillFormDialog(null, all).showAndWait().ifPresent(request -> 
+            saveAndReload(() -> ApiClient.post("/api/admin/skills", request, SkillSummary.class), this::reloadSkills)));
+    }
+
+    private void openSkill(SkillSummary skill) {
+        withCharacteristics(all -> new SkillFormDialog(skill, all).showAndWait().ifPresent(request ->
+            saveAndReload(() -> ApiClient.put("/api/admin/skills/" + skill.skillID(), request, SkillSummary.class), this::reloadSkills)));
+    }
+
+    @FXML
+    private void onDeleteSkill() {
+        SkillSummary skill = skillTable.getSelectionModel().getSelectedItem();
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "Supprimer définitivement la compétence '" + skill.name() + "' ?", ButtonType.YES, ButtonType.NO);
+        if (confirm.showAndWait().filter(b -> b == ButtonType.YES).isPresent()) {
+            saveAndReload(() -> ApiClient.delete("/api/admin/skills/" + skill.skillID(), Void.class), this::reloadSkills);
+        }
+    }
+
+    private void reloadSkills() {
+        load("/api/skills", new TypeReference<List<SkillSummary>>() {}, skills);
+    }
+
+    private void withCharacteristics(Consumer<List<CharacteristicRef>> then) {
+        Task<List<CharacteristicRef>> task = new Task<>() {
+            @Override 
+            protected List<CharacteristicRef> call() {
+                return ApiClient.get("/api/characteristics", new TypeReference<List<CharacteristicRef>>() {});
+            }
+        };
+        task.setOnSucceeded(e -> then.accept(task.getValue()));
+        task.setOnFailed(e -> new Alert(Alert.AlertType.ERROR, task.getException().getMessage()).showAndWait());
+        new Thread(task).start();
+    }
+
+    private void openPlayer(PlayerSummary player) {
+        System.out.println("Ouvrir " + player.playerID());
+    }
+
+    private void saveAndReload(Supplier<?> request, Runnable reload) { //Runnable -> Une action sans paramètre ni résultat
         Task<Void> task = new Task<>() {
-            @Override
+            @Override 
             protected Void call() {
                 request.get();
                 return null;
             }
         };
-        task.setOnSucceeded(e -> load("/api/traits", new TypeReference<List<TraitSummary>>() {}, traits));
+        task.setOnSucceeded(e -> reload.run());
         task.setOnFailed(e -> new Alert(Alert.AlertType.ERROR, task.getException().getMessage()).showAndWait());
         new Thread(task).start();
     }
 
-    private void openSkill(SkillSummary skill) {
-        System.out.println("Ouvrir " + skill.skillID());
+    // ----------- Objets -----------
+    private void openItem(ItemSummary item) {
+        System.out.println("Ouvrir " + item.itemID());
     }
 
-    private void openPlayer(PlayerSummary player) {
-        System.out.println("Ouvri " + player.playerID());
+    private void reloadItems() {
+        load("/api/items", new TypeReference<List<ItemSummary>>() {}, items);
     }
 
     @FXML private void onLogout() { /* à venir */ }

@@ -24,7 +24,7 @@
 
                 <HBox spacing="8">
                     <TextField fx:id="characterSearch" promptText="Rechercher…" HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="characterDetailButton" text="Voir détail" onAction="#onCharacterDetail"/>
+                    <Button fx:id="characterDetailButton" text="Voir détail"/>
                 </HBox>
 
                 <TableView fx:id="characterTable" VBox.vgrow="ALWAYS">
@@ -47,7 +47,7 @@
 
                 <HBox spacing="8">
                     <TextField fx:id="itemSearch" promptText="Rechercher…" HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="itemDetailButton" text="Voir détail" onAction="#onItemDetail"/>
+                    <Button fx:id="itemDetailButton" text="Voir détail"/>
                 </HBox>
 
                 <TableView fx:id="itemTable" VBox.vgrow="ALWAYS">
@@ -71,7 +71,7 @@
                 <HBox spacing="8">
                     <TextField fx:id="talentSearch" promptText="Rechercher…" HBox.hgrow="ALWAYS"/>
                     <Button text="Nouveau…" onAction="#onNewTalent"/>
-                    <Button fx:id="talentDetailButton" text="Modifier…" onAction="#onTalentDetail"/>
+                    <Button fx:id="talentDetailButton" text="Modifier…"/>
                     <Button fx:id="deleteTalentButton" text="Supprimer" onAction="#onDeleteTalent"/>
                 </HBox>
 
@@ -94,7 +94,7 @@
                 <HBox spacing="8">
                     <TextField fx:id="traitSearch" promptText="Rechercher…" HBox.hgrow="ALWAYS"/>
                     <Button text="Nouveau…" onAction="#onNewTrait"/>
-                    <Button fx:id="traitDetailButton" text="Modifier ..." onAction="#onTraitDetail"/>
+                    <Button fx:id="traitDetailButton" text="Modifier ..."/>
                     <Button fx:id="deleteTraitButton" text="Supprimer" onAction="#onDeleteTrait"/>
                 </HBox>
 
@@ -119,7 +119,9 @@
 
                 <HBox spacing="8">
                     <TextField fx:id="skillSearch" promptText="Rechercher…" HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="skillDetailButton" text="Voir détail" onAction="#onSkillDetail"/>
+                    <Button text="Nouveau ..." onAction="#onNewSkill"/>
+                    <Button fx:id="skillDetailButton" text="Modifier..."/>
+                    <Button fx:id="deleteSkillButton" text="Supprimer" onAction="#onDeleteSkill"/>
                 </HBox>
 
                 <TableView fx:id="skillTable" VBox.vgrow="ALWAYS">
@@ -129,6 +131,7 @@
                     <columns>
                         <TableColumn fx:id="skillNameColumn" text="Nom"/>
                         <TableColumn fx:id="skillDescriptionColumn" text="Description"/>
+                        <TableColumn fx:id="skillBaseColumn" text="Caractéristiques de calcul"/>
                     </columns>
                 </TableView>
             </VBox>
