@@ -42,6 +42,8 @@
                                 </columns>
                             </TableView>
                             <Button fx:id="upgradeCharacteristicButton" text="Progresser (+1)" onAction="#onUpgradeCharacteristic"/>
+                            <Button fx:id="increaseCharacteristicButton" text="+1 (MJ)" onAction="#onIncreaseCharacteristic"/>
+                            <Button fx:id="decreaseCharacteristicButton" text="-1 (MJ)" onAction="#onDecreaseCharacteristic"/>
                         </VBox>
 
                     <VBox spacing="8" HBox.hgrow="ALWAYS">

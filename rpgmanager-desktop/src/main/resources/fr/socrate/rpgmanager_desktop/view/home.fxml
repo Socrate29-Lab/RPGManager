@@ -93,7 +93,9 @@
 
                 <HBox spacing="8">
                     <TextField fx:id="traitSearch" promptText="Rechercher…" HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="traitDetailButton" text="Voir détail" onAction="#onTraitDetail"/>
+                    <Button text="Nouveau…" onAction="#onNewTrait"/>
+                    <Button fx:id="traitDetailButton" text="Modifier ..." onAction="#onTraitDetail"/>
+                    <Button fx:id="deleteTraitButton" text="Supprimer" onAction="#onDeleteTrait"/>
                 </HBox>
 
                 <TableView fx:id="traitTable" VBox.vgrow="ALWAYS">

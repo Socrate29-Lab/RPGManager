@@ -1,15 +1,6 @@
 package fr.socrate.rpgmanager_desktop.controller;
 
-import fr.socrate.rpgmanager_desktop.model.AmountRequest;
-import fr.socrate.rpgmanager_desktop.model.EquipRequest;
-import fr.socrate.rpgmanager_desktop.model.ItemQuantityRequest;
-import fr.socrate.rpgmanager_desktop.model.ItemSummary;
-import fr.socrate.rpgmanager_desktop.model.RpgCharacterDetail;
-import fr.socrate.rpgmanager_desktop.model.SkillRankRequest;
-import fr.socrate.rpgmanager_desktop.model.TalentLevelRequest;
-import fr.socrate.rpgmanager_desktop.model.TalentSummary;
-import fr.socrate.rpgmanager_desktop.model.TraitAddRequest;
-import fr.socrate.rpgmanager_desktop.model.TraitSummary;
+import fr.socrate.rpgmanager_desktop.model.*;
 import fr.socrate.rpgmanager_desktop.model.RpgCharacterDetail.*;
 import fr.socrate.rpgmanager_desktop.service.ApiClient;
 import fr.socrate.rpgmanager_desktop.service.ApiException;
@@ -38,7 +29,7 @@ public class CharacterDetailController {
     @FXML private TableView<CharacteristicScore> characteristicTable;
     @FXML private TableColumn<CharacteristicScore, String> characteristicNameColumn;
     @FXML private TableColumn<CharacteristicScore, Number> characteristicScoreColumn;
-    @FXML private Button upgradeCharacteristicButton;
+    @FXML private Button upgradeCharacteristicButton, increaseCharacteristicButton, decreaseCharacteristicButton;
 
     @FXML private TableView<CharacterTrait> traitTable;
     @FXML private TableColumn<CharacterTrait, String> traitNameColumn, traitTypeColumn, traitModulationColumn;
@@ -70,6 +61,8 @@ public class CharacterDetailController {
         characteristicTable.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> refreshUpgradeButtons());
         characteristicNameColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name()));
         characteristicScoreColumn.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().score()));
+        increaseCharacteristicButton.disableProperty().bind(characteristicTable.getSelectionModel().selectedItemProperty().isNull());
+        decreaseCharacteristicButton.disableProperty().bind(characteristicTable.getSelectionModel().selectedItemProperty().isNull());
         
         traitNameColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name()));
         traitTypeColumn.setCellValueFactory(c -> new SimpleStringProperty(
@@ -174,12 +167,21 @@ public class CharacterDetailController {
         nameLabel.getScene().getWindow().hide();
     }
 
+    @FXML private void onIncreaseCharacteristic() { correctCharacteristic(+1); }
+    @FXML private void onDecreaseCharacteristic() { correctCharacteristic(-1); }
     @FXML 
     private void onUpgradeCharacteristic() {
         CharacteristicScore c = characteristicTable.getSelectionModel().getSelectedItem();
         if (confirm("Faire progresser '" +c.name() + " ' au rang " + (c.score() + 1) + " ? L'XP sera dépensée.")) {
             call(() -> ApiClient.post(characterPath() + "/characteristics/" + c.characID() + "/upgrade", RpgCharacterDetail.class));
         }
+    }
+
+    private void correctCharacteristic(int delta) {
+        CharacteristicScore c = characteristicTable.getSelectionModel().getSelectedItem();
+        call(() -> ApiClient.put("/api/admin/characters/" + characterID + "/characteristics",
+                new CharacteristicScoreRequest(c.characID(), c.score() + delta),
+                RpgCharacterDetail.class));
     }
 
     @FXML
