@@ -388,8 +388,9 @@ public class HomeController {
     @FXML 
     private void onNewItem() {
         fetch(this::fetchAmmoTypes, ammoTypes -> 
-                new ItemFormDialog(null, ammoTypes).showAndWait().ifPresent(request ->
-                    saveAndReload(() -> ApiClient.post("/api/admin/items", request, ItemDetail.class), this::reloadItems)));
+                new ItemFormDialog(null, ammoTypes).showAndWait().ifPresent(request -> {
+                    saveAndReload(() -> ApiClient.post("/api/admin/items", request, ItemDetail.class), this::reloadItems);
+                }));
     }
 
     private void openItem(ItemSummary item) {
@@ -405,7 +406,7 @@ public class HomeController {
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
                 "Supprimer définitivement l'objet'" + item.name() + "' ?", ButtonType.YES, ButtonType.NO);
         if (confirm.showAndWait().filter(b -> b == ButtonType.YES).isPresent()) {
-            saveAndReload(() -> ApiClient.delete("/api/admin/items" + item.itemID(), Void.class), this::reloadItems);
+            saveAndReload(() -> ApiClient.delete("/api/admin/items/" + item.itemID(), Void.class), this::reloadItems);
         }
     }
 

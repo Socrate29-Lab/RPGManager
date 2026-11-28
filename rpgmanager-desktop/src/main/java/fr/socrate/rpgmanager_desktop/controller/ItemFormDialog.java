@@ -58,6 +58,11 @@ public class ItemFormDialog extends Dialog<ItemRequest> {
         ComboBox<AmmoTypeRef> ammoType = new ComboBox<>(FXCollections.observableArrayList(ammoTypes));
 
         // ----- Pré-remplissabe en modification -----
+        cost.setEditable(true);
+        damage.setEditable(true);
+        protection.setEditable(true);
+        uses.setEditable(true);
+
         if (existing != null) {
             category.setValue(existing.itemType());
             category.setDisable(true); //Pour verrouiller la catégorie
@@ -134,6 +139,10 @@ public class ItemFormDialog extends Dialog<ItemRequest> {
         // ----- Résultat -----
         setResultConverter(button -> {
             if (button != ButtonType.OK) return null;
+            cost.commitValue();
+            damage.commitValue();
+            protection.commitValue();
+            uses.commitValue();
             String t = category.getValue();
             boolean weapon = "WEAPON".equals(t);
             boolean hasEffect = "ACCESSORY".equals(t) || "CONSUMABLE".equals(t) || "AMMUNITION".equals(t);
@@ -149,7 +158,7 @@ public class ItemFormDialog extends Dialog<ItemRequest> {
                     ammoID,
                     "ARMOR".equals(t) ? protection.getValue() : null,
                     hasEffect ? effect.getText().trim() : null,
-                    "CONSUMMABLE".equals(t) ? uses.getValue() : null);
+                    "CONSUMABLE".equals(t) ? uses.getValue() : null);
         });
     }
 
