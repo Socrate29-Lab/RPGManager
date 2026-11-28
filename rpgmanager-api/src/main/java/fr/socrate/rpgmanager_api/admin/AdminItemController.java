@@ -27,10 +27,10 @@ public class AdminItemController {
 
     @PutMapping("/{id}")
     public ItemResponse update(@PathVariable Long id, @Valid @RequestBody ItemRequest request){
-        return itemService.create(request);
+        return itemService.update(id, request);
     }
 
-    @DeleteMapping("{id}")
+    @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         itemService.delete(id);

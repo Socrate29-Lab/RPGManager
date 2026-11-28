@@ -26,7 +26,7 @@ public class Item {
 
     public Item(String name, String description, int cost){
         this.name = name;
-        this.description = Objects.requireNonNullElse("", description);
+        this.description = Objects.requireNonNullElse(description, "");
         this.cost = cost;
     }
 

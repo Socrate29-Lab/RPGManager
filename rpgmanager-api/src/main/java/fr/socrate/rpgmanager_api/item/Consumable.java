@@ -19,7 +19,7 @@ public class Consumable extends Item {
 
     public Consumable(String name, String description, int cost, String effect, int uses){
         super(name, description, cost);
-        this.effect = Objects.requireNonNullElse("",effect);
+        this.effect = Objects.requireNonNullElse(effect,"");
         this.uses = uses;
     }
 
