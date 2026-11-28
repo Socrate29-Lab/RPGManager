@@ -34,4 +34,10 @@ public class Item {
     public String getName() { return this.name; }
     public String getDescription() { return this.description; }
     public int getCost() { return this.cost; }
+
+    public void updateBase(String name, String description, int cost) {
+        this.name = name;
+        this.description = Objects.requireNonNullElse(description, "");
+        this.cost = cost;
+    }
 }

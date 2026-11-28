@@ -20,4 +20,6 @@ public class Accessory extends Equipment {
     }
 
     public String getEffect() { return this.effect; }
+
+    public void update(String effect) { this.effect = Objects.requireNonNullElse(effect, ""); }
 }

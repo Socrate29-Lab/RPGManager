@@ -25,4 +25,9 @@ public class Consumable extends Item {
 
     public String getEffect() { return this.effect; }
     public int getUses() { return this.uses; }
+
+    public void update(String effect, int uses) {
+        this.effect = Objects.requireNonNullElse(effect, "");
+        this.uses = uses;
+    }
 }

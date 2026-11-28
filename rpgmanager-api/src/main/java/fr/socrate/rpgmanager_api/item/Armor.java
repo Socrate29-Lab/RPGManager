@@ -18,4 +18,6 @@ public class Armor extends Equipment {
     }
 
     public int getProtection() { return this.protection; }
+
+    public void update(int protection) { this.protection = protection; }
 }

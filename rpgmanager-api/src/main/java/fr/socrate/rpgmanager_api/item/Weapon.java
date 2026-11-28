@@ -35,4 +35,12 @@ public class Weapon extends Equipment {
     public String getDamageType() { return  this.damageType; }
     public String getWeaponRange() { return this.weaponRange; }
     public Optional<AmmoType> getAmmoType() { return Optional.ofNullable(this.ammoType); }
+
+    public void update(EquipmentSlot slot, int damage, String damageType, String weaponRange, AmmoType ammoType) {
+        changeSlot(slot);
+        this.damage = damage;
+        this.damageType = damageType;
+        this.weaponRange = weaponRange;
+        this.ammoType = ammoType;
+    }
 }

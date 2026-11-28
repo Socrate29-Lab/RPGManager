@@ -23,7 +23,7 @@ public sealed interface ItemResponse {
     int cost();
 
     record Weapon(Long itemID, String name, String description, int cost, EquipmentSlot slot, int damage,
-        String damageType, String weaponRange, String ammoTypeName) implements ItemResponse { }
+        String damageType, String weaponRange, Long ammoTypeID, String ammoTypeName) implements ItemResponse { }
 
     record Armor(Long itemID, String name, String description, int cost, EquipmentSlot slot,
         int protection) implements ItemResponse { }
@@ -34,7 +34,7 @@ public sealed interface ItemResponse {
     record Consumable(Long itemID, String name, String description, int cost, String effect,
         int uses) implements ItemResponse { }
 
-    record Ammunition(Long itemID, String name, String description, int cost, String effect,
+    record Ammunition(Long itemID, String name, String description, int cost, String effect, Long ammoTypeID,
         String ammoTypeName) implements ItemResponse { }
 
     record Misc(Long itemID, String name, String description, int cost) implements ItemResponse { }

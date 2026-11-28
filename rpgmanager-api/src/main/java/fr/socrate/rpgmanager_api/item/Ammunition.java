@@ -26,4 +26,9 @@ public class Ammunition extends Item {
 
     public String getEffect() { return this.effect; }
     public AmmoType getAmmoType() { return this.ammoType; }
+
+    public void update(String effect, AmmoType ammoType) {
+        this.effect = Objects.requireNonNullElse(effect, "");
+        this.ammoType = ammoType;
+    }
 }

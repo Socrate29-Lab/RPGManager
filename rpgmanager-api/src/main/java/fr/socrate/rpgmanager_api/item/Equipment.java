@@ -19,4 +19,8 @@ public abstract class Equipment extends Item {
     }
 
     public EquipmentSlot getSlot() { return this.slot; }
+
+    public void changeSlot(EquipmentSlot slot) {
+        this.slot = slot;
+    }
 }
