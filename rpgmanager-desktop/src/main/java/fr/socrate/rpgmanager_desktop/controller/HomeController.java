@@ -45,7 +45,7 @@ public class HomeController {
     @FXML private TableColumn<ItemSummary, Number> itemCostColumn;
     @FXML private TableColumn<ItemSummary, String> itemDescriptionColumn;
     private final ObservableList<ItemSummary> items = FXCollections.observableArrayList();
-    @FXML private Button itemDetailButton;
+    @FXML private Button itemDetailButton, deleteItemButton;
 
     //Onglet Talents
     @FXML private TextField talentSearch;
@@ -83,6 +83,8 @@ public class HomeController {
     private final ObservableList<PlayerSummary> players = FXCollections.observableArrayList();
     @FXML private Button playerDetailButton;
 
+    private record ItemEditData(ItemDetail item, List<AmmoTypeRef> ammoTypes) {}
+
     @FXML
     private void initialize() {
         // ---------- Personnages ----------
@@ -114,6 +116,7 @@ public class HomeController {
                 this::openItem);
 
         reloadItems();
+        deleteItemButton.disableProperty().bind(itemTable.getSelectionModel().selectedItemProperty().isNull());
 
         // ---------- Talents ----------
         textColumn(talentNameColumn, TalentSummary::name);
@@ -228,6 +231,22 @@ public class HomeController {
             });
             return row;
         });
+    }
+
+    private <T> void fetch(Supplier<T> request, Consumer<T> then) {
+        Task<T> task = new Task<>() {
+            @Override
+            protected T call() {
+                return request.get();
+            }
+        };
+        task.setOnSucceeded(e -> then.accept(task.getValue()));
+        task.setOnFailed(e -> new Alert(Alert.AlertType.ERROR, task.getException().getMessage()).showAndWait());
+        new Thread(task).start();
+    }
+
+    private List<AmmoTypeRef> fetchAmmoTypes() {
+        return ApiClient.get("/api/ammo-types", new TypeReference<List<AmmoTypeRef>>() {});
     }
 
     // ----------- Joueurs -----------
@@ -366,8 +385,28 @@ public class HomeController {
     }
 
     // ----------- Objets -----------
+    @FXML 
+    private void onNewItem() {
+        fetch(this::fetchAmmoTypes, ammoTypes -> 
+                new ItemFormDialog(null, ammoTypes).showAndWait().ifPresent(request ->
+                    saveAndReload(() -> ApiClient.post("/api/admin/items", request, ItemDetail.class), this::reloadItems)));
+    }
+
     private void openItem(ItemSummary item) {
-        System.out.println("Ouvrir " + item.itemID());
+        fetch(() -> new ItemEditData(ApiClient.get("/api/items/" + item.itemID(), ItemDetail.class), fetchAmmoTypes()),
+            data -> new ItemFormDialog(data.item(), data.ammoTypes()).showAndWait().ifPresent(request ->
+                    saveAndReload(() -> ApiClient.put("/api/admin/items/" + item.itemID(), request, ItemDetail.class),
+                            this::reloadItems)));
+    }
+
+    @FXML 
+    private void onDeleteItem() {
+        ItemSummary item = itemTable.getSelectionModel().getSelectedItem();
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "Supprimer définitivement l'objet'" + item.name() + "' ?", ButtonType.YES, ButtonType.NO);
+        if (confirm.showAndWait().filter(b -> b == ButtonType.YES).isPresent()) {
+            saveAndReload(() -> ApiClient.delete("/api/admin/items" + item.itemID(), Void.class), this::reloadItems);
+        }
     }
 
     private void reloadItems() {

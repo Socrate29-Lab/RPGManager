@@ -145,6 +145,7 @@
             <Button fx:id="restoreLuckButton" text="Rendre la chance" maxWidth="Infinity" onAction="#onRestoreLuck"/>
             <Separator/>
             <Button fx:id="finalizeButton" text="Valider la création" maxWidth="Infinity" onAction="#onFinalize"/>
+            <Button text="Modifier l'identité..." maxWidth="Infinity" onAction="#onEditIdentity"/>
             <Separator/>
             <Button text="Fermer" maxWidth="Infinity" cancelButton="true" onAction="#onClose"/>
         </VBox>

@@ -10,6 +10,7 @@ import javafx.collections.FXCollections;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.stage.Stage;
 import tools.jackson.core.type.TypeReference;
 
 import java.util.List;
@@ -55,6 +56,7 @@ public class CharacterDetailController {
 
     private UUID characterID;
     private boolean active;
+    private RpgCharacterDetail current;
 
     @FXML 
     private void initialize() {
@@ -100,6 +102,7 @@ public class CharacterDetailController {
 
     // ---------- Affichage ----------
     private  void display(RpgCharacterDetail c) {
+        current = c;
         active = "ACTIVE".equals(c.status());
         nameLabel.setText(c.name());
         identityLabel.setText(c.profession() + " | " + c.height() + " | " + c.renownName());
@@ -133,6 +136,10 @@ public class CharacterDetailController {
                 || c.talentPointsRemaining() != 0);
 
         refreshUpgradeButtons();
+
+        if(nameLabel.getScene() != null) {
+            ((Stage) nameLabel.getScene().getWindow()).setTitle(c.name());
+        }
     }
     
     private double ratio(int current, int max) {
@@ -182,6 +189,21 @@ public class CharacterDetailController {
         call(() -> ApiClient.put("/api/admin/characters/" + characterID + "/characteristics",
                 new CharacteristicScoreRequest(c.characID(), c.score() + delta),
                 RpgCharacterDetail.class));
+    }
+
+    @FXML 
+    private void onEditIdentity() {
+        loadCatalog("/api/renowns", new TypeReference<List<RenownRef>>() {}, renowns -> 
+            new IdentityFormDialog(current, renowns).showAndWait().ifPresent(result ->
+                call(() -> {
+                    RpgCharacterDetail updated = ApiClient.put(characterPath() + "/identity",
+                            result.identity(), RpgCharacterDetail.class);
+                    if (!result.renownID().equals(current.renownID())) {
+                        updated = ApiClient.put(characterPath() + "/renown",
+                            new RenownChangeRequest(result.renownID()), RpgCharacterDetail.class);
+                    }
+                    return updated;
+                })));
     }
 
     @FXML

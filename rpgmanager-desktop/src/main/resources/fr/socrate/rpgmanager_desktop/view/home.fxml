@@ -47,7 +47,9 @@
 
                 <HBox spacing="8">
                     <TextField fx:id="itemSearch" promptText="Rechercher…" HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="itemDetailButton" text="Voir détail"/>
+                    <Button text ="Nouveau..." onAction="#onNewItem"/>
+                    <Button fx:id="itemDetailButton" text="Modifier..."/>
+                    <Button fx:id="deleteItemButton" text="Supprimer" onAction="#onDeleteItem"/>
                 </HBox>
 
                 <TableView fx:id="itemTable" VBox.vgrow="ALWAYS">
