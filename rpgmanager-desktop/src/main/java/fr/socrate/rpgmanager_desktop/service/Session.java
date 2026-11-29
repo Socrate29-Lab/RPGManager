@@ -6,6 +6,7 @@ public final class Session {
     
     private static String token;
     private static Instant expiresAt;
+    private static boolean expired = false;
 
     private Session() { }
 
@@ -26,5 +27,17 @@ public final class Session {
     //Compare les dates d'expiration à la date actuelle
     public static boolean isActive() {
         return token != null && Instant.now().isBefore(expiresAt);
+    }
+
+    public static void expire() {
+        close();
+        expired = true;
+    }
+
+    /** Renvoie true une seule fois après une expiration, puis remet l'indicateur à zéro. */
+    public static boolean consumeExpired() {
+        boolean result = expired;
+        expired = false;
+        return result;
     }
 }

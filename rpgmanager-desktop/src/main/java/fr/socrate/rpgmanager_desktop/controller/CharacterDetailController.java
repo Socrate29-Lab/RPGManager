@@ -1,5 +1,8 @@
 package fr.socrate.rpgmanager_desktop.controller;
 
+import fr.socrate.rpgmanager_desktop.controller.dialogs.CatalogPickerDialog;
+import fr.socrate.rpgmanager_desktop.controller.dialogs.ErrorDialog;
+import fr.socrate.rpgmanager_desktop.controller.dialogs.IdentityFormDialog;
 import fr.socrate.rpgmanager_desktop.model.*;
 import fr.socrate.rpgmanager_desktop.model.RpgCharacterDetail.*;
 import fr.socrate.rpgmanager_desktop.service.ApiClient;
@@ -445,7 +448,7 @@ public class CharacterDetailController {
     }
 
     private void showError(Throwable error) {
-        new Alert(Alert.AlertType.ERROR, error.getMessage()).showAndWait();
+        ErrorDialog.show(error);
     }
 
     private <T> void loadCatalog(String path, TypeReference<List<T>> type, Consumer<List<T>> then) {

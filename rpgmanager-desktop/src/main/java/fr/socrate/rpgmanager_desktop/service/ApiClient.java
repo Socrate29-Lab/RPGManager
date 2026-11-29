@@ -11,6 +11,9 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
+import fr.socrate.rpgmanager_desktop.SceneManager;
+import javafx.application.Platform;
+
 public class ApiClient {
     
     private static final String BASE_URL = "http://localhost:8080";
@@ -76,8 +79,15 @@ public class ApiClient {
 
     //Sert à envoyer la requête, lit le Json reçu si réponse
     private static String execute(HttpRequest request) {
+        //Session ouverte mais expirée : inutile d'envoyer la requête 
+        if (Session.token() != null && !Session.isActive()) {
+            handleExpiredSession();
+        }
         try {
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 401 && Session.token() != null) {
+                handleExpiredSession(); // Quand le serveur a refusé le token
+            }
             if (response.statusCode() >= 400) {
                 throw new ApiException(response.statusCode(), extractMessage(response));
             }
@@ -88,6 +98,12 @@ public class ApiClient {
             Thread.currentThread().interrupt();
             throw new ApiException(0, "Requête interrompue");
         }
+    }
+
+    private static void handleExpiredSession() {
+        Session.expire();
+        Platform.runLater(SceneManager::backToLogin);
+        throw new SessionExpiredException();
     }
 
     //Pour lire les messages d'erreur de l'API tels quels 

@@ -2,6 +2,7 @@ package fr.socrate.rpgmanager_desktop.controller;
 
 import fr.socrate.rpgmanager_desktop.SceneManager;
 import fr.socrate.rpgmanager_desktop.service.AuthService;
+import fr.socrate.rpgmanager_desktop.service.Session;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -36,5 +37,12 @@ public class LoginController {
         });
 
         new Thread(task).start();
+    }
+
+    @FXML 
+    private void initialize() {
+        if(Session.consumeExpired()) {
+            errorLabel.setText("Votre session a expiré, veuillez vous reconnecter");
+        }
     }
 }

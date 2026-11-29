@@ -1,4 +1,4 @@
-package fr.socrate.rpgmanager_desktop.controller;
+package fr.socrate.rpgmanager_desktop.controller.dialogs;
 
 import fr.socrate.rpgmanager_desktop.model.IdentityUpdateRequest;
 import fr.socrate.rpgmanager_desktop.model.RenownRef;

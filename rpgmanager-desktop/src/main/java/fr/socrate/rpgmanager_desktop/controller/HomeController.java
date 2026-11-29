@@ -1,8 +1,15 @@
 package fr.socrate.rpgmanager_desktop.controller;
 
 import fr.socrate.rpgmanager_desktop.App;
+import fr.socrate.rpgmanager_desktop.SceneManager;
+import fr.socrate.rpgmanager_desktop.controller.dialogs.ErrorDialog;
+import fr.socrate.rpgmanager_desktop.controller.dialogs.ItemFormDialog;
+import fr.socrate.rpgmanager_desktop.controller.dialogs.SkillFormDialog;
+import fr.socrate.rpgmanager_desktop.controller.dialogs.TalentFormDialog;
+import fr.socrate.rpgmanager_desktop.controller.dialogs.TraitFormDialog;
 import fr.socrate.rpgmanager_desktop.model.*;
 import fr.socrate.rpgmanager_desktop.service.ApiClient;
+import fr.socrate.rpgmanager_desktop.service.Session;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -199,7 +206,7 @@ public class HomeController {
             }
         };
         task.setOnSucceeded(e -> target.setAll(task.getValue()));
-        task.setOnFailed(e -> new Alert(Alert.AlertType.ERROR, task.getException().getMessage()).showAndWait());
+        task.setOnFailed(e -> ErrorDialog.show(task.getException()));
         new Thread(task).start();
     }
 
@@ -241,7 +248,7 @@ public class HomeController {
             }
         };
         task.setOnSucceeded(e -> then.accept(task.getValue()));
-        task.setOnFailed(e -> new Alert(Alert.AlertType.ERROR, task.getException().getMessage()).showAndWait());
+        task.setOnFailed(e -> ErrorDialog.show(task.getException()));
         new Thread(task).start();
     }
 
@@ -363,7 +370,7 @@ public class HomeController {
             }
         };
         task.setOnSucceeded(e -> then.accept(task.getValue()));
-        task.setOnFailed(e -> new Alert(Alert.AlertType.ERROR, task.getException().getMessage()).showAndWait());
+        task.setOnFailed(e -> ErrorDialog.show(task.getException()));
         new Thread(task).start();
     }
 
@@ -380,7 +387,7 @@ public class HomeController {
             }
         };
         task.setOnSucceeded(e -> reload.run());
-        task.setOnFailed(e -> new Alert(Alert.AlertType.ERROR, task.getException().getMessage()).showAndWait());
+        task.setOnFailed(e -> ErrorDialog.show(task.getException()));
         new Thread(task).start();
     }
 
@@ -414,7 +421,18 @@ public class HomeController {
         load("/api/items", new TypeReference<List<ItemSummary>>() {}, items);
     }
 
-    @FXML private void onLogout() { /* à venir */ }
+    @FXML private void onLogout() {
+        Session.close();
+        SceneManager.backToLogin();
+    }
     @FXML private void onQuit() { javafx.application.Platform.exit(); }
-    @FXML private void onAbout() { /* à venir */ }
+    @FXML
+    private void onAbout() {
+        Alert about = new Alert(Alert.AlertType.INFORMATION);
+        about.setTitle("À propos");
+        about.setHeaderText("RPGManager");
+        about.setContentText("Outil du maître du jeu : gestion des fiches de personnages "
+                + "et du contenu du jeu.\n\nProjet réalisé par Guillaume.");
+        about.showAndWait();
+    }
 }
