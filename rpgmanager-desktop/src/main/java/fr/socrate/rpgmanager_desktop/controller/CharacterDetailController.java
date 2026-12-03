@@ -155,7 +155,13 @@ public class CharacterDetailController {
     @FXML private void onHeal() { amountAction("Soins", "heal"); }
     @FXML private void onExhaust() { amountAction("Fatigue subie", "exhaust"); }
     @FXML private void onRest() { amountAction("Fatigue reposée", "rest"); }
-    @FXML private void onGainXp() { amountAction( "Expérience gagnée", "xp"); }
+    @FXML
+    private void onGainXp() {
+        askAmount("Expérience gagnée").ifPresent(amount -> call(() -> ApiClient.post(
+                "/api/admin/characters/" + characterID + "/xp",
+                new AmountRequest(amount),
+                RpgCharacterDetail.class)));
+    }
 
     @FXML private void onFullHeal() {
         call(() -> ApiClient.put("/api/characters/" + characterID + "/full-heal", null, RpgCharacterDetail.class));
