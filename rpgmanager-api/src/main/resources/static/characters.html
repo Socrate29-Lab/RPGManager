@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RPGManager — Mes personnages</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Mes personnages</h1>
+    <button id="logout">Déconnexion</button>
+  </header>
+
+  <main>
+    <p id="message" class="error"></p>
+    <div id="list" class="grid"></div>
+    <p id="empty" hidden>Vous n'avez pas encore de personnage.</p>
+  </main>
+
+  <template id="card-template">
+    <a class="card character-card">
+      <h2 class="name"></h2>
+      <p class="profession"></p>
+      <p class="renown"></p>
+      <p class="life"></p>
+    </a>
+  </template>
+
+  <script type="module" src="js/characters.js"></script>
+</body>
+</html>

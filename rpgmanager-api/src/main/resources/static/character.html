@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RPGManager — Fiche</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="characters.html">← Mes personnages</a>
+    <button id="logout">Déconnexion</button>
+  </header>
+
+  <main>
+    <p id="message" class="error"></p>
+
+    <section class="card">
+      <h1 id="name"></h1>
+      <p id="identity"></p>
+      <div class="gauges">
+        <div><span id="life-label"></span><progress id="life-bar"></progress></div>
+        <div><span id="exhaust-label"></span><progress id="exhaust-bar"></progress></div>
+      </div>
+      <p id="stats"></p>
+      <p id="creation-banner" hidden>
+        Ce personnage est en cours de création. <a id="creation-link">Continuer la création</a>
+      </p>
+    </section>
+
+    <section class="card actions" id="actions">
+      <button data-amount="damage" data-label="Dégâts subis">Dégâts</button>
+      <button data-amount="heal" data-label="PV récupérés">Soigner</button>
+      <button data-put="full-heal">Soin complet</button>
+      <button data-amount="exhaust" data-label="Fatigue subie">Fatigue</button>
+      <button data-amount="rest" data-label="Fatigue récupérée">Reposer</button>
+      <button data-put="full-rest">Repos complet</button>
+      <button id="use-luck">Utiliser la chance</button>
+      <button id="edit-identity">Modifier l'identité</button>
+    </section>
+
+    <div class="grid two">
+      <section class="card">
+        <h2>Caractéristiques</h2>
+        <table id="characteristics"></table>
+      </section>
+      <section class="card">
+        <h2>Traits</h2>
+        <ul id="traits"></ul>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Compétences</h2>
+      <table id="skills"></table>
+    </section>
+
+    <section class="card">
+      <h2>Talents</h2>
+      <table id="talents"></table>
+      <div class="inline" id="learn-talent">
+        <select id="talent-select"></select>
+        <button id="learn-talent-button">Apprendre (16 XP)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Inventaire</h2>
+      <table id="inventory"></table>
+      <h3>Ajouter un objet</h3>
+      <input id="item-search" placeholder="Rechercher un objet…">
+      <ul id="item-results" class="results"></ul>
+    </section>
+  </main>
+
+  <dialog id="identity-dialog">
+    <form method="dialog" id="identity-form">
+      <h2>Modifier l'identité</h2>
+      <label>Nom <input name="name" required></label>
+      <label>Taille <input name="height" required></label>
+      <label>Profession <input name="profession" required></label>
+      <label>Renommée <select name="renownID" id="renown-select"></select></label>
+      <div class="inline">
+        <button value="cancel" formnovalidate>Annuler</button>
+        <button value="ok">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/character.js"></script>
+</body>
+</html>

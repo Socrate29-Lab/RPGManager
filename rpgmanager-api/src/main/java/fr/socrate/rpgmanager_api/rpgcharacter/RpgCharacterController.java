@@ -116,11 +116,6 @@ public class RpgCharacterController {
         return characterService.useLuck(id, currentUser(jwt));
     }
 
-    @PostMapping("/characters/{id}/xp")
-    public RpgCharacterDetail gainXp(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody AmountRequest request) {
-        return characterService.gainXp(id, currentUser(jwt), request.amount());
-    }
-
     @PostMapping("/characters/{id}/inventory/{itemId}/use")
     public RpgCharacterDetail useConsumable(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt ,@PathVariable Long itemId) {
         return characterService.useConsumable(id, currentUser(jwt), itemId);

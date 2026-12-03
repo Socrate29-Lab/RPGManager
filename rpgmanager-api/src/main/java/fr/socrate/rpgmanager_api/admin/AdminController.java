@@ -4,6 +4,7 @@ import fr.socrate.rpgmanager_api.player.dto.PlayerResponse;
 import fr.socrate.rpgmanager_api.auth.CurrentUser;
 import fr.socrate.rpgmanager_api.player.PlayerService;
 import fr.socrate.rpgmanager_api.rpgcharacter.RpgCharacterService;
+import fr.socrate.rpgmanager_api.rpgcharacter.dto.AmountRequest;
 import fr.socrate.rpgmanager_api.rpgcharacter.dto.CharacteristicScoreRequest;
 import fr.socrate.rpgmanager_api.rpgcharacter.dto.RpgCharacterDetail;
 import fr.socrate.rpgmanager_api.rpgcharacter.dto.RpgCharacterSummary;
@@ -35,6 +36,12 @@ public class AdminController {
     @GetMapping ("/players")
     public List<PlayerResponse> getAllPlayers() {
         return playerService.findAll();
+    }
+
+    @PostMapping("/characters/{id}/xp")
+    public RpgCharacterDetail gainXp(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt,
+                                    @Valid @RequestBody AmountRequest request) {
+        return characterService.gainXp(id, CurrentUser.from(jwt), request.amount());
     }
 
     @PutMapping("/characters/{id}/characteristics")

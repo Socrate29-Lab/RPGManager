@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RPGManager — Connexion</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="card narrow">
+    <h1>RPGManager</h1>
+
+    <form id="login-form">
+      <h2>Connexion</h2>
+      <label>Login <input name="login" required></label>
+      <label>Mot de passe <input name="password" type="password" required></label>
+      <button type="submit">Se connecter</button>
+    </form>
+
+    <form id="register-form" hidden>
+      <h2>Créer un compte</h2>
+      <label>Login <input name="login" required minlength="3"></label>
+      <label>Mot de passe <input name="password" type="password" required minlength="8"></label>
+      <button type="submit">Créer le compte</button>
+    </form>
+
+    <p id="message" class="error"></p>
+    <button id="toggle" class="link">Pas encore de compte ? Inscris-toi !</button>
+  </main>
+
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>
