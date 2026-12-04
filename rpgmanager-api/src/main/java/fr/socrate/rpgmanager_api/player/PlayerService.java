@@ -6,11 +6,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
+import fr.socrate.rpgmanager_api.auth.CurrentUser;
 import fr.socrate.rpgmanager_api.player.dto.PlayerCreateRequest;
 import fr.socrate.rpgmanager_api.player.dto.PlayerResponse;
-
+import fr.socrate.rpgmanager_api.rpgcharacter.RpgCharacterRepository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.UUID;
 
 @Service
@@ -18,10 +20,12 @@ public class PlayerService {
     
     private final PlayerRepository playerRepository;
     private final PasswordEncoder passwordEncoder;
+    private final RpgCharacterRepository characterRepository;
 
-    public PlayerService(PlayerRepository playerRepository, PasswordEncoder passwordEncoder) {
+    public PlayerService(PlayerRepository playerRepository, PasswordEncoder passwordEncoder, RpgCharacterRepository characterRepository) {
         this.playerRepository = playerRepository;
         this.passwordEncoder = passwordEncoder;
+        this.characterRepository = characterRepository;
     }
 
     @Transactional(readOnly = true)
@@ -48,5 +52,20 @@ public class PlayerService {
     @Transactional(readOnly = true)
     public List<PlayerResponse> findAll() {
         return playerRepository.findAll().stream().map(this::toResponse).toList();
+    }
+
+    @Transactional 
+    public void delete(UUID id, CurrentUser user) {
+        if (id.equals(user.playerID())) {
+            throw new IllegalStateException("Vous ne pouvez pas supprimer votre propre compte");
+        }
+        Player player = playerRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Joueur introuvable"));
+        if (player.getRole() == Role.ADMIN && playerRepository.countByRole(Role.ADMIN) <= 1) {
+            throw new IllegalStateException("Impossible de supprimer le dernier maître du jeu");
+        }
+
+        characterRepository.deleteAll(characterRepository.findByPlayerPlayerID(id));
+        playerRepository.delete(player);
     }
 }

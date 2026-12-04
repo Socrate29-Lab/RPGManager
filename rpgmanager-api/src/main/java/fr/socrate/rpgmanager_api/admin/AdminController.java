@@ -11,6 +11,7 @@ import fr.socrate.rpgmanager_api.rpgcharacter.dto.RpgCharacterSummary;
 import jakarta.validation.Valid;
 
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -48,5 +49,11 @@ public class AdminController {
     public RpgCharacterDetail correctCharacteristic(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody CharacteristicScoreRequest request) {
         return characterService.correctCharacteristic(id, CurrentUser.from(jwt), request);
+    }
+
+    @DeleteMapping("/players/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePlayer(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        playerService.delete(id, CurrentUser.from(jwt));
     }
 }

@@ -8,4 +8,5 @@ import java.util.UUID;
 public interface PlayerRepository extends JpaRepository<Player, UUID> {
     Optional<Player> findByLogin(String login);
     boolean existsByLogin(String login);
+    long countByRole(Role role);
 }
