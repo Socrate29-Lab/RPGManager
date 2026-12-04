@@ -3,7 +3,6 @@ package fr.socrate.rpgmanager_api.rpgcharacter;
 import fr.socrate.rpgmanager_api.rpgcharacter.linktables.*;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 import org.hibernate.Hibernate;
 
@@ -130,7 +129,7 @@ public class RpgCharacter {
 
     //Méthodes --> les avoir ici permet de garantir des règles directement avec l'entité
     public int getLifeMax() {
-        return getCharacteristicScore(CharacterRules.VIGUEUR_ID)*CharacterRules.LIFE_PER_VIGUEUR;
+        return getEffectiveScore(CharacterRules.VIGUEUR_ID)*CharacterRules.LIFE_PER_VIGUEUR;
     }
 
     public int getCharacteristicScore(Long characID){
@@ -139,6 +138,15 @@ public class RpgCharacter {
                 .mapToInt(CharCharacteristic::getScore)
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Caractéristique manquante : "+ characID));
+    }
+
+    public int getEffectiveScore(Long characID) {
+        int bonus = traits.stream()
+                .mapToInt(ct -> ct.getTrait().characteristicModifier(characID))
+                .sum();
+        int score = getCharacteristicScore(characID) + bonus;
+        return Math.clamp(score, CharacterRules.CORRECTION_MIN, CharacterRules.CORRECTION_MAX);
+        // clamp --> Limite la valeur entre CORRECTION_MIN et CORRECTION_MAX
     }
 
     public void restoreFullHealth() {
@@ -207,17 +215,18 @@ public class RpgCharacter {
 
     //Pour ajouter la liste de toutes les compétences à la feuille de personnage (elles ont un score de base, calculé sur les caractéristiques du personnage)
     public int computeSkillTotal(Skill skill) {
-        Set<Long> baseIds = skill.getBaseCharacteristics().stream()
-                            .map(Characteristic::getCharacID)
-                            .collect(Collectors.toSet());
+    List<Long> baseIds = skill.getBaseCharacteristics().stream()
+            .map(Characteristic::getCharacID)
+            .toList();
 
-        int sum = characteristics.stream()
-                                 .filter(cc -> baseIds.contains(cc.getCharacteristic().getCharacID()))
-                                 .mapToInt(CharCharacteristic::getScore)
-                                 .sum();
+    int sum = baseIds.stream().mapToInt(this::getEffectiveScore).sum();
+    int traitBonus = traits.stream()
+            .mapToInt(ct -> ct.getTrait().skillModifier(skill.getSkillID()))
+            .sum();
 
-        return Math.ceilDiv(sum, baseIds.size()) + getInvestedPoints(skill);             
-    }
+    int total = Math.ceilDiv(sum, baseIds.size()) + getInvestedPoints(skill) + traitBonus;
+    return Math.max(0, total);
+}
 
     //Pour ajouter les points investis dans les compétences
     public int getInvestedPoints(Skill skill) {
@@ -258,7 +267,7 @@ public class RpgCharacter {
                 .orElseThrow(() -> new NoSuchElementException("Caractéristique introuvable"));
 
         line.changeScore(score);
-        currentLife = Math.min(currentLife, getLifeMax()); //Pour baisser les pv actuels si les PV max deviennent inférieurs
+        clampCurrentValues(); //Pour baisser les pv actuels si les PV max deviennent inférieurs
     }
 
     public void setSkillRank(Skill skill, int rank, boolean enforceRules) {
@@ -312,8 +321,8 @@ public class RpgCharacter {
 
     //Pour ajouter un trait
     public void addTrait(Trait trait, boolean enforceRules) {
-        if (hasTrait(trait)) throw new IllegalStateException("Trait déjà possédé");
-        
+        if (hasTrait(trait)) throw new IllegalStateException("Le personnage possède déjà ce trait");
+
         if (enforceRules) {
             requireCreation();
             boolean flaw = trait.getTraitType() == TraitType.FLAW;
@@ -321,38 +330,48 @@ public class RpgCharacter {
                     .filter(CharTrait::isAcquiredAtCreation)
                     .filter(ct -> ct.getTrait().getTraitType() == trait.getTraitType())
                     .count();
-
             if (flaw && sameType >= CharacterRules.MAX_FLAWS) {
                 throw new IllegalStateException("Un personnage ne peut pas avoir plus de " + CharacterRules.MAX_FLAWS + " défauts");
             }
             if (!flaw && sameType >= CharacterRules.MAX_QUALITIES) {
                 throw new IllegalStateException("Un personnage ne peut pas avoir plus de " + CharacterRules.MAX_QUALITIES + " qualités");
             }
-            if (!flaw && getSkillPointsRemaining() - trait.getCost() < 0) {
-                throw new IllegalStateException("Points de compétence insuffisants pour acheter cette qualité");
-            }
         }
-        traits.add(new CharTrait(this, trait, status == CharacterStatus.CREATION));
+
+        CharTrait line = new CharTrait(this, trait, status == CharacterStatus.CREATION);
+        traits.add(line);
+
+        if (enforceRules && hasNegativeBudget()) {
+            traits.remove(line);                       // on annule l'ajout
+            throw new IllegalStateException("Points insuffisants pour prendre ce trait");
+        }
+        clampCurrentValues();
     }
 
-    //Pour retirer un trait
     public boolean removeTrait(Long traitID, boolean enforceRules) {
         Optional<CharTrait> line = traits.stream()
                 .filter(ct -> ct.getTrait().getTraitID().equals(traitID))
                 .findFirst();
-        if(line.isEmpty()) return false;
+        if (line.isEmpty()) return false;
+        if (enforceRules) requireCreation();
 
-        CharTrait ct = line.get();
-        if(enforceRules) {
-            requireCreation();
-            //Retirer un défaut de la création reprend les points qu'il donnait en bonus
-            if (ct.isAcquiredAtCreation() && ct.getTrait().getTraitType() == TraitType.FLAW
-                    && getSkillPointsRemaining() - ct.getTrait().getCost() < 0) {
-                throw new IllegalStateException("Retirer ce défaut rendrait le buget négatif : libérez d'abord des points de compétence");
-            }
+        traits.remove(line.get());
+
+        if (enforceRules && hasNegativeBudget()) {
+            traits.add(line.get());                    // on annule le retrait
+            throw new IllegalStateException("Retirer ce trait rendrait un budget négatif : libérez d'abord des points");
         }
-        traits.remove(ct);
+        clampCurrentValues();
         return true;
+    }
+
+    private boolean hasNegativeBudget() {
+        return getSkillPointsRemaining() < 0 || getTalentPointsRemaining() < 0;
+    }
+
+    /** Après un changement de Vigueur effective, les PV ne doivent pas dépasser le nouveau maximum. */
+    private void clampCurrentValues() {
+        currentLife = Math.min(currentLife, getLifeMax());
     }
 
     //Pour ajouter un talent ou modifier son niveau
@@ -538,8 +557,8 @@ public class RpgCharacter {
 
     // ---- Calculs pour la création du perso ----
     public int getSkillPointsRemaining() {
-        int budget = (getCharacteristicScore(CharacterRules.INTELLIGENCE_ID) 
-                + getCharacteristicScore(CharacterRules.VOLONTE_ID)) * 3;
+        int budget = (getEffectiveScore(CharacterRules.INTELLIGENCE_ID) 
+                + getEffectiveScore(CharacterRules.VOLONTE_ID)) * 3;
         
         for (CharTrait ct : traits) {
             if(!ct.isAcquiredAtCreation()) continue; //Exclue les traits donnés par le MJ après la création
@@ -552,7 +571,7 @@ public class RpgCharacter {
     }
 
     public int getTalentPointsRemaining() {
-        int budget = CharacterRules.talentPointsForSoul(getCharacteristicScore(CharacterRules.AME_ID));
+        int budget = CharacterRules.talentPointsForSoul(getEffectiveScore(CharacterRules.AME_ID));
         int spent = talents.stream().mapToInt(ct -> CharacterRules.creationCost(ct.getLevel())).sum();
         return budget - spent;
     }

@@ -314,7 +314,8 @@ public class RpgCharacterService {
                 .map(cc -> new CharacteristicScore(
                         cc.getCharacteristic().getCharacID(),
                         cc.getCharacteristic().getName(),
-                        cc.getScore()))
+                        cc.getScore(),
+                        c.getEffectiveScore(cc.getCharacteristic().getCharacID())))
                 .toList();
 
         List<SkillScore> skills = skillRepository.findAll().stream()
