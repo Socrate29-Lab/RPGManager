@@ -7,6 +7,7 @@ import fr.socrate.rpgmanager_api.player.PlayerRepository;
 import fr.socrate.rpgmanager_api.reference.entity.*;
 import fr.socrate.rpgmanager_api.reference.repository.*;
 import fr.socrate.rpgmanager_api.rpgcharacter.dto.*;
+import fr.socrate.rpgmanager_api.rpgcharacter.linktables.CharCharacteristic;
 
 import org.hibernate.Hibernate;
 import org.springframework.http.HttpStatus;
@@ -218,6 +219,11 @@ public class RpgCharacterService {
         return modify(id, user, c -> c.restoreFullExhaust());
     }
 
+    @Transactional
+    public RpgCharacterDetail useTalent(UUID id, CurrentUser user, Long talentID, int level) {
+        return modify(id, user, c -> c.useTalent(talentID, level));
+    }
+
     @Transactional 
     public RpgCharacterDetail useLuck(UUID id, CurrentUser user) {
         return modify(id, user, RpgCharacter::useLuck);
@@ -263,6 +269,44 @@ public class RpgCharacterService {
     @Transactional 
     public RpgCharacterDetail upgradeCharacteristic(UUID id, CurrentUser user, Long characID) {
         return modify(id, user, c -> c.upgradeCharacteristic(characID));
+    }
+
+    @Transactional(readOnly = true)
+    public List<UpgradeOption> findUpgrades(UUID id, CurrentUser user) {
+        RpgCharacter c = getCharacterOrThrow(id, user);
+        if (c.getStatus() != CharacterStatus.ACTIVE) return List.of();
+
+        List<UpgradeOption> options = new ArrayList<>();
+
+        for (CharCharacteristic cc : c.getCharacteristics()) {
+            int rank = cc.getScore();
+            if (rank < CharacterRules.MAX_RANK) {
+                options.add(new UpgradeOption("CHARACTERISTIC", cc.getCharacteristic().getCharacID(),
+                    cc.getCharacteristic().getName(), rank, rank +1,
+                    CharacterRules.characteristicXpToReach(rank + 1)));
+            }
+        }
+
+        for (Skill skill : skillRepository.findAll()) {
+            int rank = c.getInvestedPoints(skill);
+            if (rank < CharacterRules.MAX_RANK) {
+                options.add(new UpgradeOption("SKILL", skill.getSkillID(), skill.getName(),
+                    rank, rank +1, CharacterRules.skillXpToReach(rank + 1)));
+            }
+        }
+
+        for (Talent talent : talentRepository.findAll()) {
+            int level = c.getTalentLevel(talent.getTalentID());
+            if (level < CharacterRules.MAX_RANK) {
+                options.add(new UpgradeOption("TALENT", talent.getTalentID(), talent.getName(),
+                    level, level + 1, CharacterRules.talentXpToReach(level + 1)));
+            }
+        }
+
+        return options.stream()
+                .filter(o -> o.cost() <= c.getXp()) //affiche seulement les upgrades dans le buget en points d'xp
+                .sorted(Comparator.comparing(UpgradeOption::kind).thenComparing(UpgradeOption::name))
+                .toList();
     }
 
     // ------------- Méthodes internes ----------

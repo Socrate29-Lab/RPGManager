@@ -163,6 +163,21 @@ public class RpgCharacter {
         this.currentLife = Math.min(getLifeMax(), currentLife + amount);
     }
 
+    public void useTalent(Long talentID, int level) {
+        int mastered = getTalentLevel(talentID);
+        if (mastered == 0) {
+            throw new NoSuchElementException("Le personnage ne maîtrise pas ce talent");
+        }
+        if (level < 1 || level > mastered) {
+            throw new IllegalArgumentException("Ce talent peut être utilisé du niveau 1 au niveau " + mastered);
+        }
+
+        int fromExhaust = Math.min(currentExhaust, level);   // ce que l'endurance peut payer
+        int overflow = level - fromExhaust;                  // le reste est pris sur les PV
+        currentExhaust -= fromExhaust;
+        currentLife = Math.max(0, currentLife - overflow);
+    }
+
     public void useLuck() {
         if (luck == 0) throw new IllegalStateException("Le personnage n'a plus de chance à dépenser");
         this.luck = 0;
@@ -399,6 +414,14 @@ public class RpgCharacter {
         } else {
             talents.add(new CharTalent(this, talent, level));
         }
+    }
+
+    public int getTalentLevel(Long talentID) {
+        return talents.stream()
+                .filter(ct -> ct.getTalent().getTalentID().equals(talentID))
+                .mapToInt(CharTalent::getLevel)
+                .findFirst()
+                .orElse(0);
     }
 
     //Pour retirer un talent

@@ -38,6 +38,11 @@ public class RpgCharacterController {
         return characterService.findDetail(id, currentUser(jwt));
     }
 
+    @GetMapping("/characters/{id}/upgrades")
+    public List<UpgradeOption> getUpgrades(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        return characterService.findUpgrades(id, currentUser(jwt));
+    }
+
     //Chemins POST
     @PostMapping("/me/characters")
     @ResponseStatus(HttpStatus.CREATED)
@@ -61,6 +66,13 @@ public class RpgCharacterController {
     public RpgCharacterDetail upgradeTalent(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt,
             @PathVariable Long talentId) {
         return characterService.upgradeTalent(id, currentUser(jwt), talentId);
+    }
+
+    @PostMapping("/characters/{id}/talents/{talentId}/use")
+    public RpgCharacterDetail useTalent(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt,
+                                        @PathVariable Long talentId,
+                                        @Valid @RequestBody TalentUseRequest request) {
+        return characterService.useTalent(id, currentUser(jwt), talentId, request.level());
     }
 
     @PostMapping ("/characters/{id}/characteristics/{characId}/upgrade")
