@@ -14,7 +14,7 @@ public record RpgCharacterDetail (
     List<CharacterTrait> traits,
     List<InventoryItem> inventory
 ) {
-    public record CharacteristicScore(Long characID, String name, int score) { }
+    public record CharacteristicScore(Long characID, String name, int baseScore, int score) { }
     public record SkillScore(Long skillID, String name, int investedPoints, int total) { }
     public record TalentLevel(Long talentID, String name, int level) { }
     public record CharacterTrait(Long traitID, String name, String traitType, int cost, String modulation) { }

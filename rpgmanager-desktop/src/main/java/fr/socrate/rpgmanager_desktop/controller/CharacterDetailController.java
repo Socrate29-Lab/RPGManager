@@ -32,7 +32,7 @@ public class CharacterDetailController {
 
     @FXML private TableView<CharacteristicScore> characteristicTable;
     @FXML private TableColumn<CharacteristicScore, String> characteristicNameColumn;
-    @FXML private TableColumn<CharacteristicScore, Number> characteristicScoreColumn;
+    @FXML private TableColumn<CharacteristicScore, String> characteristicScoreColumn;
     @FXML private Button upgradeCharacteristicButton, increaseCharacteristicButton, decreaseCharacteristicButton;
 
     @FXML private TableView<CharacterTrait> traitTable;
@@ -65,7 +65,10 @@ public class CharacterDetailController {
     private void initialize() {
         characteristicTable.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> refreshUpgradeButtons());
         characteristicNameColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name()));
-        characteristicScoreColumn.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().score()));
+        characteristicScoreColumn.setCellValueFactory(c -> new SimpleStringProperty(
+            c.getValue().score() == c.getValue().baseScore()
+                    ? String.valueOf(c.getValue().score())
+                    : c.getValue().score() + " (base " + c.getValue().baseScore() + ")"));
         increaseCharacteristicButton.disableProperty().bind(characteristicTable.getSelectionModel().selectedItemProperty().isNull());
         decreaseCharacteristicButton.disableProperty().bind(characteristicTable.getSelectionModel().selectedItemProperty().isNull());
         
@@ -188,7 +191,7 @@ public class CharacterDetailController {
     @FXML 
     private void onUpgradeCharacteristic() {
         CharacteristicScore c = characteristicTable.getSelectionModel().getSelectedItem();
-        if (confirm("Faire progresser '" +c.name() + " ' au rang " + (c.score() + 1) + " ? L'XP sera dépensée.")) {
+        if (confirm("Faire progresser '" +c.name() + " ' au rang " + (c.baseScore() + 1) + " ? L'XP sera dépensée.")) {
             call(() -> ApiClient.post(characterPath() + "/characteristics/" + c.characID() + "/upgrade", RpgCharacterDetail.class));
         }
     }
@@ -196,7 +199,7 @@ public class CharacterDetailController {
     private void correctCharacteristic(int delta) {
         CharacteristicScore c = characteristicTable.getSelectionModel().getSelectedItem();
         call(() -> ApiClient.put("/api/admin/characters/" + characterID + "/characteristics",
-                new CharacteristicScoreRequest(c.characID(), c.score() + delta),
+                new CharacteristicScoreRequest(c.characID(), c.baseScore() + delta),
                 RpgCharacterDetail.class));
     }
 

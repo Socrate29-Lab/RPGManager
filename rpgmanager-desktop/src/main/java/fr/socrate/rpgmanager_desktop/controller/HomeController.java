@@ -88,7 +88,7 @@ public class HomeController {
     @FXML private TableColumn<PlayerSummary, String> playerRoleColumn;
     @FXML private TableColumn<PlayerSummary, String> playerLoginColumn;
     private final ObservableList<PlayerSummary> players = FXCollections.observableArrayList();
-    @FXML private Button playerDetailButton;
+    @FXML private Button playerDetailButton, deletePlayerButton;
 
     private record ItemEditData(ItemDetail item, List<AmmoTypeRef> ammoTypes) {}
 
@@ -180,6 +180,7 @@ public class HomeController {
                 this::openPlayer);
 
         reloadPlayers();
+        deletePlayerButton.disableProperty().bind(playerTable.getSelectionModel().selectedItemProperty().isNull());
     }
 
     private <T> void textColumn(TableColumn<T, String> column, Function<T, String> getter) {
@@ -261,6 +262,20 @@ public class HomeController {
         load("/api/admin/players", new TypeReference<List<PlayerSummary>>() {}, players);
     }
 
+    @FXML
+    private void onDeletePlayer() {
+        PlayerSummary player = playerTable.getSelectionModel().getSelectedItem();
+        long count = characters.stream().filter(c -> c.playerLogin().equals(player.login())).count();
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "Supprimer définitivement le joueur '" + player.login() + "' et ses "
+                        + count + " personnage(s) ?", ButtonType.YES, ButtonType.NO);
+        if (confirm.showAndWait().filter(b -> b == ButtonType.YES).isPresent()) {
+            saveAndReload(() -> ApiClient.delete("/api/admin/players/" + player.playerID(), Void.class),
+                    () -> { reloadPlayers(); reloadCharacters(); });
+        }
+    }
+
     // ----------- Personnage -----------
     private void openCharacter(RpgCharacterSummary character) {
         try {
@@ -313,13 +328,14 @@ public class HomeController {
     // ----------- Traits -----------
     @FXML 
     private void onNewTrait() {
-        new TraitFormDialog(null).showAndWait().ifPresent(request -> 
-            saveAndReload(() -> ApiClient.post("/api/admin/traits", request, TraitSummary.class), this::reloadTraits));
-    }
+        withCharacteristics(all -> new TraitFormDialog(null, all, List.copyOf(skills)).showAndWait().ifPresent(request ->
+            saveAndReload(() -> ApiClient.post("/api/admin/traits", request, TraitSummary.class), this::reloadTraits)));
+}   
 
     private void openTrait(TraitSummary trait) {
-        new TraitFormDialog(trait).showAndWait().ifPresent(request ->
-            saveAndReload(() -> ApiClient.put("/api/admin/traits/" + trait.traitID(), request, TraitSummary.class), this::reloadTraits));
+        withCharacteristics(all -> new TraitFormDialog(trait, all, List.copyOf(skills)).showAndWait().ifPresent(request ->
+                saveAndReload(() -> ApiClient.put("/api/admin/traits/" + trait.traitID(), request, TraitSummary.class),
+                        this::reloadTraits)));
     }
 
     @FXML

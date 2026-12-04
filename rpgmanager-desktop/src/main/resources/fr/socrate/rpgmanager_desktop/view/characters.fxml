@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
-
-<VBox xmlns:fx="http://javafx.com/fxml" alignment="CENTER" prefWidth="600" prefHeight="400">
-    <Label text="Connecté ! La liste des personnages arrive bientôt."/>
-</VBox>

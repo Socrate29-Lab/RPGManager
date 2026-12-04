@@ -146,6 +146,7 @@
                 <HBox spacing="8">
                     <TextField fx:id="playerSearch" promptText="Rechercher…" HBox.hgrow="ALWAYS"/>
                     <Button fx:id="playerDetailButton" text="Voir détail"/>
+                    <Button fx:id="deletePlayerButton" text="Supprimer" onAction="#onDeletePlayer"/>
                 </HBox>
 
                 <TableView fx:id="playerTable" VBox.vgrow="ALWAYS">
