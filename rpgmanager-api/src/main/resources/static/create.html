@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RPGManager — Création</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="characters.html">← Mes personnages</a>
+    <h1>Création de personnage</h1>
+  </header>
+
+  <main>
+    <nav class="stepper" id="stepper">
+      <button data-step="1" disabled>1. Identité</button>
+      <button data-step="2">2. Traits</button>
+      <button data-step="3">3. Compétences</button>
+      <button data-step="4">4. Talents</button>
+      <button data-step="5">5. Validation</button>
+    </nav>
+
+    <p id="message" class="error"></p>
+    <p class="budgets" id="budgets" hidden>
+      Points de compétence : <strong id="skill-points"></strong> ·
+      Points de talent : <strong id="talent-points"></strong>
+    </p>
+
+    <!-- Étape 1 -->
+    <section class="card step" data-step="1">
+      <form id="identity-form">
+        <h2>Identité</h2>
+        <label>Nom <input name="name" required maxlength="100"></label>
+        <label>Taille <input name="height" required placeholder="1m75"></label>
+        <label>Profession <input name="profession" required></label>
+        <label>Renommée <select name="renownID" id="renown-select" required></select></label>
+
+        <h2>Caractéristiques</h2>
+        <p>Répartissez <strong>24 points</strong> (entre 1 et 5 par caractéristique).
+           Total actuel : <strong id="characteristic-total"></strong></p>
+        <div id="characteristics" class="grid"></div>
+
+        <button type="submit" id="create-button">Créer le personnage</button>
+      </form>
+    </section>
+
+    <!-- Étape 2 -->
+    <section class="card step" data-step="2" hidden>
+      <h2>Traits</h2>
+      <p>Défauts : <strong id="flaw-count"></strong> / 3 · Qualités : <strong id="quality-count"></strong> / 2</p>
+      <p class="hint">Un défaut donne des points de compétence, une qualité en coûte.</p>
+      <table id="traits"></table>
+    </section>
+
+    <!-- Étape 3 -->
+    <section class="card step" data-step="3" hidden>
+      <h2>Compétences</h2>
+      <p class="hint">Coût d'un rang à la création : 1 → 1 pt, 2 → 2 pts, 3 → 4 pts, 4 → 8 pts, 5 → 16 pts.</p>
+      <table id="skills"></table>
+    </section>
+
+    <!-- Étape 4 -->
+    <section class="card step" data-step="4" hidden>
+      <h2>Talents</h2>
+      <p class="hint">Même tableau de coûts que les compétences.</p>
+      <table id="talents"></table>
+    </section>
+
+    <!-- Étape 5 -->
+    <section class="card step" data-step="5" hidden>
+      <h2>Validation</h2>
+      <p>Tous les points de compétence et de talent doivent être dépensés.</p>
+      <ul id="summary"></ul>
+      <button id="finalize-button">Valider la création</button>
+    </section>
+  </main>
+
+  <script type="module" src="js/create.js"></script>
+</body>
+</html>
