@@ -13,8 +13,6 @@
   </header>
 
   <main>
-    <p id="message" class="error"></p>
-
     <section class="card">
       <h1 id="name"></h1>
       <p id="identity"></p>
@@ -28,7 +26,7 @@
       </p>
     </section>
 
-    <section class="card actions" id="actions">
+    <section class="card actions">
       <button data-amount="damage" data-label="Dégâts subis">Dégâts</button>
       <button data-amount="heal" data-label="PV récupérés">Soigner</button>
       <button data-put="full-heal">Soin complet</button>
@@ -36,7 +34,9 @@
       <button data-amount="rest" data-label="Fatigue récupérée">Reposer</button>
       <button data-put="full-rest">Repos complet</button>
       <button id="use-luck">Utiliser la chance</button>
+      <button id="restore-luck">Récupérer la chance</button>
       <button id="edit-identity">Modifier l'identité</button>
+      <button id="spend-xp">Dépenser l'expérience</button>
     </section>
 
     <div class="grid two">
@@ -46,7 +46,7 @@
       </section>
       <section class="card">
         <h2>Traits</h2>
-        <ul id="traits"></ul>
+        <div id="traits" class="trait-cards"></div>
       </section>
     </div>
 
@@ -58,21 +58,23 @@
     <section class="card">
       <h2>Talents</h2>
       <table id="talents"></table>
-      <div class="inline" id="learn-talent">
-        <select id="talent-select"></select>
-        <button id="learn-talent-button">Apprendre (16 XP)</button>
-      </div>
     </section>
 
-    <section class="card">
-      <h2>Inventaire</h2>
-      <table id="inventory"></table>
-      <h3>Ajouter un objet</h3>
-      <input id="item-search" placeholder="Rechercher un objet…">
-      <ul id="item-results" class="results"></ul>
-    </section>
+    <div class="grid two">
+      <section class="card">
+        <h2>Équipement porté</h2>
+        <table id="equipped"></table>
+        <p id="equipped-empty">Aucun objet équipé.</p>
+      </section>
+      <section class="card">
+        <h2>Inventaire</h2>
+        <button id="add-item">Ajouter un objet…</button>
+        <table id="inventory"></table>
+      </section>
+    </div>
   </main>
 
+  <!-- Identité -->
   <dialog id="identity-dialog">
     <form method="dialog" id="identity-form">
       <h2>Modifier l'identité</h2>
@@ -83,6 +85,38 @@
       <div class="inline">
         <button value="cancel" formnovalidate>Annuler</button>
         <button value="ok">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dépenser l'expérience -->
+  <dialog id="xp-dialog" class="wide">
+    <h2>Dépenser l'expérience</h2>
+    <p>XP disponible : <strong id="xp-available"></strong></p>
+    <table id="upgrade-list"></table>
+    <p id="upgrade-empty" hidden>Aucune progression possible avec l'XP actuelle.</p>
+    <form method="dialog"><button>Fermer</button></form>
+  </dialog>
+
+  <!-- Ajout d'objet -->
+  <dialog id="item-dialog" class="wide">
+    <h2>Ajouter un objet</h2>
+    <div class="inline">
+      <input id="item-search" placeholder="Rechercher…">
+      <label class="row-label">Quantité <input id="item-quantity" type="number" min="1" value="1"></label>
+    </div>
+    <ul id="item-list" class="catalog"></ul>
+    <form method="dialog"><button>Fermer</button></form>
+  </dialog>
+
+  <!-- Choix de l'équipement à remplacer -->
+  <dialog id="replace-dialog">
+    <form method="dialog">
+      <h2 id="replace-title"></h2>
+      <select id="replace-select"></select>
+      <div class="inline">
+        <button value="cancel">Annuler</button>
+        <button value="ok">Remplacer</button>
       </div>
     </form>
   </dialog>

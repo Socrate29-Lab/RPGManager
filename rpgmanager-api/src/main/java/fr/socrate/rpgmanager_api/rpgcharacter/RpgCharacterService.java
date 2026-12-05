@@ -376,7 +376,8 @@ public class RpgCharacterService {
                             ct.getTrait().getName(),
                             ct.getTrait().getTraitType(),
                             ct.getTrait().getCost(),
-                            ct.getTrait().getModulation()))
+                            ct.getTrait().getModulation(),
+                            ct.getTrait().getDescription()))
                     .toList();
 
         List<TalentLevel> talents = c.getTalents().stream()

@@ -22,7 +22,9 @@ async function request(path, { method = "GET", body } = {}) {
             const problem = await response.json();
             if (problem.detail) message = problem.detail;
         } catch { /* corps vide ou non JSON */ }
-        throw new Error(message);
+        const error = new Error(message);
+        error.status = response.status;
+        throw error;
     }
 
     return response.status === 204 ? null : response.json();
