@@ -76,6 +76,15 @@ public class CharacterDetailController {
         traitTypeColumn.setCellValueFactory(c -> new SimpleStringProperty(
             "QUALITY".equals(c.getValue().traitType())? "Qualité" : "Défaut"));
         traitModulationColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().modulation()));
+        traitTable.setRowFactory(table -> new TableRow<>() {
+            @Override
+            protected void updateItem(CharacterTrait trait, boolean empty) {
+                super.updateItem(trait, empty);
+                setTooltip(empty || trait == null || trait.description() == null || trait.description().isBlank()
+                        ? null
+                        : new Tooltip(trait.description()));
+            }
+        });
         removeTraitButton.disableProperty().bind(traitTable.getSelectionModel().selectedItemProperty().isNull());
 
         skillTable.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> refreshUpgradeButtons());
