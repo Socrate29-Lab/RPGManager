@@ -30,7 +30,7 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 //Pour le site servi via l'api
-                .requestMatchers("/", "/*.html", "/css/**", "/js/**").permitAll()
+                .requestMatchers("/", "/*.html", "/css/**", "/js/**", "/assets/**").permitAll()
                 // Connexion et documentation
                 .requestMatchers("/auth/**", "/error", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 // Création de compte

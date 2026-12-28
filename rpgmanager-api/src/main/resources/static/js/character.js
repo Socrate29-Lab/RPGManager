@@ -1,9 +1,12 @@
 import { api } from "./api.js";
 import { requireLogin, logout } from "./auth.js";
 import { notify } from "./notify.js";
+import { downloadCharacterSheet } from "./sheet.js";
+import { D10_ICON, EDIT_ICON, DOWNLOAD_ICON, LOGOUT_ICON } from "./icons.js";
 
 requireLogin();
 document.getElementById("logout").addEventListener("click", () => logout());
+document.getElementById("logout").insertAdjacentHTML("afterbegin", LOGOUT_ICON);
 
 const id = new URLSearchParams(window.location.search).get("id");
 const path = `/api/characters/${id}`;
@@ -14,6 +17,8 @@ const ITEM_TYPES = { WEAPON: "Arme", ARMOR: "Armure", ACCESSORY: "Accessoire",
 const UPGRADE_KINDS = { CHARACTERISTIC: "Caractéristique", SKILL: "Compétence", TALENT: "Talent" };
 const UPGRADE_ROUTES = { CHARACTERISTIC: "characteristics", SKILL: "skills", TALENT: "talents" };
 
+document.getElementById("download-sheet").insertAdjacentHTML("afterbegin", DOWNLOAD_ICON);
+document.getElementById("edit-identity").innerHTML = EDIT_ICON;
 let current = null;         // la fiche affichée
 let catalogItems = [];      // le catalogue d'objets, chargé une fois
 
@@ -71,14 +76,24 @@ let lastRoll = null;   // la case du dernier résultat affiché
 
 /** Un bouton qui lance 1d10 + bonus, et affiche le résultat dans resultCell. */
 function diceButton(bonus, resultCell) {
-  const b = button("🎲", () => {
+  const b = button("", () => {
     const die = Math.floor(Math.random() * 10) + 1;
-    if (lastRoll) lastRoll.textContent = "";          // efface le jet précédent
+    if (lastRoll) lastRoll.textContent = "";
     resultCell.textContent = `${die} + ${bonus} = ${die + bonus}`;
     lastRoll = resultCell;
   });
-  b.title = `1d10 + ${bonus}`;
+  b.innerHTML = D10_ICON;
+  b.title = `Lancer 1d10 + ${bonus}`;
+  b.setAttribute("aria-label", `Lancer 1d10 + ${bonus}`);
+  b.classList.add("dice");
   return b;
+}
+
+function rollCell(bonus) {
+  const result = el("span", "", "roll");
+  const cell = el("div", "", "roll-cell");
+  cell.append(diceButton(bonus, result), result);
+  return cell;
 }
 
 // ---------- Affichage ----------
@@ -113,11 +128,10 @@ function render(c) {
 
 function renderCharacteristics(c) {
   const table = document.getElementById("characteristics");
-  table.replaceChildren(row("Caractéristique", "Score", "", ""));
+  table.replaceChildren(row("Caractéristique", "Score", "Jet"));
   for (const ch of c.characteristics) {
     const score = ch.score === ch.baseScore ? ch.score : `${ch.score} (base ${ch.baseScore})`;
-    const result = el("span", "", "roll");
-    table.appendChild(row(ch.name, score, diceButton(ch.score * 2, result), result));
+    table.appendChild(row(ch.name, score, rollCell(ch.score * 2)));
   }
 }
 
@@ -140,23 +154,33 @@ function renderTraits(c) {
 
 function renderSkills(c) {
   const table = document.getElementById("skills");
-  table.replaceChildren(row("Compétence", "Rang", "Total", "", ""));
+  table.replaceChildren(row("Compétence","Base", "Rang", "Total", "Jet"));
   for (const s of c.skills) {
-    const result = el("span", "", "roll");
-    table.appendChild(row(s.name, s.investedPoints, s.total, diceButton(s.total, result), result));
+    table.appendChild(row(s.name, s.baseValue, s.investedPoints, s.total, rollCell(s.total)));
   }
 }
 
 function renderTalents(c) {
-  const table = document.getElementById("talents");
-  table.replaceChildren(row("Talent", "Niveau", "Utiliser"));
-  for (const t of c.talents) {
+  const container = document.getElementById("talents");
+  if (c.talents.length === 0) {
+    container.replaceChildren(el("p", "Aucun talent."));
+    return;
+  }
+  container.replaceChildren(...c.talents.map(t => {
+    const card = el("div", "", "talent-card");
+    const head = el("div", "", "talent-head");
+    head.append(el("h3", t.name), el("span", `Niveau ${t.level}`, "badge"));
+
     const buttons = el("div", "", "inline");
     for (let level = 1; level <= t.level; level++) {
-      buttons.appendChild(button(`Niv. ${level}`, () => useTalent(t, level)));
+      const b = button(`Niv. ${level}`, () => useTalent(t, level));
+      b.title = `Utiliser au niveau ${level} (coûte ${level} de fatigue)`;
+      buttons.appendChild(b);
     }
-    table.appendChild(row(t.name, t.level, buttons));
-  }
+
+    card.append(head, el("p", t.description ?? ""), buttons);
+    return card;
+  }));
 }
 
 function renderEquipment(c) {
@@ -363,6 +387,16 @@ identityDialog.addEventListener("close", async () => {
       updated = await api.put(`${path}/renown`, { renownID });
     }
     render(updated);
+  } catch (error) {
+    notify(error.message);
+  }
+});
+
+// ---------- Fiche PDF ----------
+
+document.getElementById("download-sheet").addEventListener("click", async () => {
+  try {
+    await downloadCharacterSheet(id);
   } catch (error) {
     notify(error.message);
   }

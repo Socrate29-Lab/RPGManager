@@ -367,7 +367,8 @@ public class RpgCharacterService {
                         skill.getSkillID(),
                         skill.getName(),
                         c.getInvestedPoints(skill),
-                        c.computeSkillTotal(skill)))
+                        c.computeSkillTotal(skill),
+                        c.computeSkillBase(skill)))
                 .toList();
 
         List<TraitSummary> traits = c.getTraits().stream()
@@ -384,7 +385,8 @@ public class RpgCharacterService {
                 .map(ct -> new TalentLevel(
                         ct.getTalent().getTalentID(),
                         ct.getTalent().getName(),
-                        ct.getLevel()))
+                        ct.getLevel(),
+                        ct.getTalent().getDescription()))
                 .toList();
 
         List<InventoryItem> inventory = c.getInventory().stream()

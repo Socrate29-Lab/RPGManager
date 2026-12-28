@@ -7,26 +7,37 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <h1>Mes personnages</h1>
-    <a href="create.html" class="button">+ Nouveau personnage</a>
-    <button id="logout">Déconnexion</button>
-  </header>
+<header class="topbar">
+  <h1>Mes personnages</h1>
+  <div class="topbar-actions">
+    <button id="blank-sheet" class="icon-text" title="Fiche vierge (PDF)" aria-label="Fiche vierge (PDF)">
+      <span class="label">Fiche vierge (PDF)</span>
+    </button>
+    <button id="logout" class="icon-text" title="Déconnexion" aria-label="Déconnexion">
+      <span class="label">Déconnexion</span>
+    </button>
+  </div>
+</header>
 
-  <main>
-    <p id="message" class="error"></p>
-    <div id="list" class="grid"></div>
-    <p id="empty" hidden>Vous n'avez pas encore de personnage.</p>
-  </main>
-
-  <template id="card-template">
-    <a class="card character-card">
-      <h2 class="name"></h2>
-      <p class="profession"></p>
-      <p class="renown"></p>
-      <p class="life"></p>
+<main>
+  <p id="message" class="error"></p>
+  <p id="empty" hidden>Vous n'avez pas encore de personnage.</p>
+  <div id="list" class="grid">
+    <a href="create.html" id="new-character" class="card new-card">
+      <span class="new-plus" aria-hidden="true">+</span>
+      <span class="new-label">Nouveau personnage</span>
     </a>
-  </template>
+  </div>
+</main>
+
+<template id="card-template">
+  <a class="card character-card">
+    <h2 class="name"></h2>
+    <p class="profession"></p>
+    <p class="renown"></p>
+    <p class="life"></p>
+  </a>
+</template>
 
   <script type="module" src="js/characters.js"></script>
 </body>

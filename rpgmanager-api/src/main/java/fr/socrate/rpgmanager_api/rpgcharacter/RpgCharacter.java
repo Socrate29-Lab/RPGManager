@@ -229,19 +229,20 @@ public class RpgCharacter {
     }
 
     //Pour ajouter la liste de toutes les compétences à la feuille de personnage (elles ont un score de base, calculé sur les caractéristiques du personnage)
+    public int computeSkillBase(Skill skill) {
+        List<Long> baseIds = skill.getBaseCharacteristics().stream()
+                .map(Characteristic::getCharacID)
+                .toList();
+        int sum = baseIds.stream().mapToInt(this::getEffectiveScore).sum();
+        return Math.ceilDiv(sum, baseIds.size());
+    }
+
     public int computeSkillTotal(Skill skill) {
-    List<Long> baseIds = skill.getBaseCharacteristics().stream()
-            .map(Characteristic::getCharacID)
-            .toList();
-
-    int sum = baseIds.stream().mapToInt(this::getEffectiveScore).sum();
-    int traitBonus = traits.stream()
-            .mapToInt(ct -> ct.getTrait().skillModifier(skill.getSkillID()))
-            .sum();
-
-    int total = Math.ceilDiv(sum, baseIds.size()) + getInvestedPoints(skill) + traitBonus;
-    return Math.max(0, total);
-}
+        int traitBonus = traits.stream()
+                .mapToInt(ct -> ct.getTrait().skillModifier(skill.getSkillID()))
+                .sum();
+        return Math.max(0, computeSkillBase(skill) + getInvestedPoints(skill) + traitBonus);
+    }
 
     //Pour ajouter les points investis dans les compétences
     public int getInvestedPoints(Skill skill) {

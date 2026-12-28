@@ -34,6 +34,8 @@
   --font-body: "Crimson Pro", Georgia, serif;
 }
 
+.grid > * { min-width: 0; }
+
 * { box-sizing: border-box; scrollbar-color: var(--sage) var(--bg-2); }
 
 body {
@@ -87,8 +89,10 @@ main { padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
 .topbar h1 { margin: 0; font-size: 1.3rem; }
 .topbar a { font-family: var(--font-title); text-decoration: none; letter-spacing: 0.04em; }
 
+.topbar-actions { display: flex; align-items: center; gap: 0.5rem; }
+
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
-.grid.two { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin-bottom: 1.2rem; }
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 1.2rem; margin-bottom: 1.2rem; }
 .grid.two > section.card { margin-bottom: 0; }
 
 /* ---------- Cartes ---------- */
@@ -100,6 +104,41 @@ main { padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
   border-radius: var(--radius);
   padding: 1.3rem;
   box-shadow: var(--shadow);
+}
+
+/* Carte de création */
+.new-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 150px;
+  text-decoration: none;
+  color: var(--jade);
+  background: transparent;
+  border: 2px dashed var(--viridian);
+  box-shadow: none;
+  transition: border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.new-card::before, .new-card::after { display: none; }       /* pas d'ornements de coin */
+.new-plus {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-family: var(--font-title);
+  font-size: 1.8rem;
+  line-height: 1;
+}
+.new-label { font-family: var(--font-title); letter-spacing: 0.05em; }
+.new-card:hover, .new-card:focus-visible {
+  color: var(--glow);
+  border-color: var(--glow);
+  transform: translateY(-4px);
+  box-shadow: 0 0 22px rgba(80, 255, 177, 0.15);
 }
 
 /* Ornements dans deux coins opposés */
@@ -196,10 +235,33 @@ td button { padding: 0.2rem 0.6rem; font-size: 0.78rem; }
 
 .error { color: var(--danger); min-height: 1.2em; }
 
-/* ---------- Jauges ---------- */
+button.icon-button { display: inline-flex; align-items: center; justify-content: center; padding: 0.45rem; }
 
-.gauges { display: flex; flex-wrap: wrap; gap: 2rem; margin: 0.8rem 0; }
-.gauges div { display: flex; flex-direction: column; gap: 0.3rem; }
+/* Boutons avec icône */
+.icon-text { display: inline-flex; align-items: center; gap: 0.45rem; }
+.icon-text svg { flex: none; }
+
+/* ---------- Jauges ---------- */
+.name-and-edit { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
+.name-and-edit h1 { margin: 0; }
+
+.gauges { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+.gauge {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.gauge.life { border-left: 4px solid var(--life); }
+.gauge.exhaust { border-left: 4px solid var(--jade); }
+.gauge-row { display: flex; align-items: center; gap: 0.4rem; }
+.gauge-row progress { flex: 1; width: auto; min-width: 0; }
+.gauge-row button { min-width: 2.4rem; padding: 0.35rem 0.6rem; font-size: 0.95rem; }
+.gauge.life .gauge-row button { background: linear-gradient(180deg, #d9655a, #a8433b); border-color: #d9655a; color: #fff; }
 .gauges span { font-family: var(--font-title); font-size: 0.85rem; letter-spacing: 0.05em; }
 
 progress {
@@ -235,6 +297,10 @@ tr.selected td { background: rgba(80, 255, 177, 0.1); }
 
 .inline { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.8rem; }
 td .inline { margin-top: 0; }
+
+.table-wrap { overflow-x: auto; }
+.roll-cell { display: flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.roll { display: inline-block; min-width: 8.5ch; }
 
 /* ---------- Fenêtres ---------- */
 
@@ -305,6 +371,20 @@ dialog.wide { width: min(680px, 92vw); }
 .trait-card.quality .badge { color: var(--jade); }
 .trait-card.flaw .badge { color: var(--danger); }
 
+/* Talents */
+.talent-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 0.7rem; }
+.talent-card {
+  padding: 0.7rem 0.8rem;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--viridian);
+  border-radius: 6px;
+}
+.talent-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.talent-head h3 { margin: 0; font-size: 0.95rem; }
+.talent-card p { margin: 0.4rem 0 0; font-size: 0.95rem; font-style: italic; color: var(--muted); }
+.talent-card .inline button { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+
 /* ---------- Jets de dés ---------- */
 
 .roll {
@@ -314,6 +394,8 @@ dialog.wide { width: min(680px, 92vw); }
   color: var(--glow);
   text-shadow: 0 0 10px rgba(80, 255, 177, 0.45);
 }
+
+td button.dice { display: inline-flex; align-items: center; justify-content: center; padding: 0.25rem 0.4rem; }
 
 /* ---------- Notifications ---------- */
 
@@ -345,4 +427,12 @@ dialog.wide { width: min(680px, 92vw); }
   main { padding: 1rem; }
   progress { width: 100%; }
   .gauges, .gauges div { width: 100%; }
+  .icon-text .label { display: none; }
+  .icon-text { padding: 0.5rem; }
+  .topbar { padding: 0.6rem 1rem; }
+  .topbar h1 { font-size: 1.1rem; }
+  .card { padding: 1rem; }
+  td { padding: 0.35rem 0.3rem; font-size: 0.92rem; }
+  tr:first-child td { font-size: 0.68rem; letter-spacing: 0.04em; }
+  .roll { min-width: 7.5ch; font-size: 0.88rem; }
 }

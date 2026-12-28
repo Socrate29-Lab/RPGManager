@@ -7,72 +7,89 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <a href="characters.html">← Mes personnages</a>
-    <button id="logout">Déconnexion</button>
-  </header>
+<header class="topbar">
+  <a href="characters.html">← Mes personnages</a>
+  <button id="download-sheet" class="icon-text" title="Télécharger la fiche (PDF)" aria-label="Télécharger la fiche (PDF)">
+    <span class="label">Télécharger la fiche (PDF)</span>
+  </button>
+  <button id="logout" class="icon-text" title="Déconnexion" aria-label="Déconnexion">
+    <span class="label">Déconnexion</span>
+  </button>
+</header>
 
-  <main>
-    <section class="card">
+<main>
+  <section class="card">
+    <div class="name-and-edit">
       <h1 id="name"></h1>
-      <p id="identity"></p>
-      <div class="gauges">
-        <div><span id="life-label"></span><progress id="life-bar"></progress></div>
-        <div><span id="exhaust-label"></span><progress id="exhaust-bar"></progress></div>
+      <button id="edit-identity" class="icon-button" title="Modifier l'identité" aria-label="Modifier l'identité"></button>
+    </div>
+    <p id="identity"></p>
+    <div class="gauges">
+      <div class="gauge life">
+        <span id="life-label"></span>
+        <div class="gauge-row">
+          <button data-amount="damage" data-label="Dégâts subis" title="Dégâts">−</button>
+          <progress id="life-bar"></progress>
+          <button data-amount="heal" data-label="PV récupérés" title="Soigner">+</button>
+          <button data-put="full-heal" title="Soin complet">Max</button>
+        </div>
       </div>
-      <p id="stats"></p>
-      <p id="creation-banner" hidden>
-        Ce personnage est en cours de création. <a id="creation-link">Continuer la création</a>
-      </p>
-    </section>
 
-    <section class="card actions">
-      <button data-amount="damage" data-label="Dégâts subis">Dégâts</button>
-      <button data-amount="heal" data-label="PV récupérés">Soigner</button>
-      <button data-put="full-heal">Soin complet</button>
-      <button data-amount="exhaust" data-label="Fatigue subie">Fatigue</button>
-      <button data-amount="rest" data-label="Fatigue récupérée">Reposer</button>
-      <button data-put="full-rest">Repos complet</button>
+      <div class="gauge exhaust">
+        <span id="exhaust-label"></span>
+        <div class="gauge-row">
+          <button data-amount="exhaust" data-label="Fatigue subie" title="Fatigue">−</button>
+          <progress id="exhaust-bar"></progress>
+          <button data-amount="rest" data-label="Fatigue récupérée" title="Reposer">+</button>
+          <button data-put="full-rest" title="Repos complet">Max</button>
+        </div>
+      </div>
+    </div>
+    <p id="stats"></p>
+    <div class="actions">
       <button id="use-luck">Utiliser la chance</button>
       <button id="restore-luck">Récupérer la chance</button>
-      <button id="edit-identity">Modifier l'identité</button>
       <button id="spend-xp">Dépenser l'expérience</button>
-    </section>
-
-    <div class="grid two">
-      <section class="card">
-        <h2>Caractéristiques</h2>
-        <table id="characteristics"></table>
-      </section>
-      <section class="card">
-        <h2>Traits</h2>
-        <div id="traits" class="trait-cards"></div>
-      </section>
     </div>
+    <p id="creation-banner" hidden>
+      Ce personnage est en cours de création. <a id="creation-link">Continuer la création</a>
+    </p>
+  </section>
 
+  <div class="grid two">
     <section class="card">
-      <h2>Compétences</h2>
-      <table id="skills"></table>
+      <h2>Caractéristiques</h2>
+      <div class="table-wrap"><table id="characteristics"></table></div>
     </section>
-
     <section class="card">
-      <h2>Talents</h2>
-      <table id="talents"></table>
+      <h2>Traits</h2>
+      <div id="traits" class="trait-cards"></div>
     </section>
+  </div>
 
-    <div class="grid two">
-      <section class="card">
-        <h2>Équipement porté</h2>
-        <table id="equipped"></table>
-        <p id="equipped-empty">Aucun objet équipé.</p>
-      </section>
-      <section class="card">
-        <h2>Inventaire</h2>
-        <button id="add-item">Ajouter un objet…</button>
-        <table id="inventory"></table>
-      </section>
-    </div>
-  </main>
+  <section class="card">
+    <h2>Compétences</h2>
+    <div class="table-wrap"><table id="skills"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Talents</h2>
+    <div id="talents" class="talent-cards"></div>
+  </section>
+
+  <div class="grid two">
+    <section class="card">
+      <h2>Équipement porté</h2>
+      <div class="table-wrap"><table id="equipped"></table></div>
+      <p id="equipped-empty">Aucun objet équipé.</p>
+    </section>
+    <section class="card">
+      <h2>Inventaire</h2>
+      <button id="add-item">Ajouter un objet…</button>
+      <div class="table-wrap"><table id="inventory"></table></div>
+    </section>
+  </div>
+</main>
 
   <!-- Identité -->
   <dialog id="identity-dialog">
